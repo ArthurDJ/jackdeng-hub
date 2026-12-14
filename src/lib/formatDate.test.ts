@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatDate, formatDay, formatMonth, formatMonthName } from './formatDate'
+import { SITE_TIME_ZONE } from './profile'
 
 describe('formatDate', () => {
   // A fixed instant. The timezone is pinned to UTC in vitest.config.ts —
@@ -26,6 +27,14 @@ describe('formatDate', () => {
     expect(formatDate(late, 'en', 'UTC')).toBe('Sep 15, 2026')
     expect(formatDate(late, 'en', 'America/Los_Angeles')).toBe('Sep 14, 2026')
     expect(formatDate(late, 'zh', 'America/Los_Angeles')).toBe('2026年9月14日')
+  })
+
+  it("dates the footer's deploy in the site's zone, not the runtime's UTC", () => {
+    // An evening deploy in California is already the next day in UTC.
+    const deploy = '2026-12-14T03:48:00.000Z'
+    expect(formatDate(deploy, 'en')).toBe('Dec 14, 2026')
+    expect(formatDate(deploy, 'en', SITE_TIME_ZONE)).toBe('Dec 13, 2026')
+    expect(formatDate(deploy, 'zh', SITE_TIME_ZONE)).toBe('2026年12月13日')
   })
 
   it('treats an unknown locale as English', () => {

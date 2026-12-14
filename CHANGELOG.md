@@ -10,6 +10,19 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.53.1] — 2026-12-13
+
+### Fixed — 页脚的部署日期按加州时间显示（#187）
+
+12 月 13 日晚上在加州部署，页脚却写「Deployed Dec 14, 2026」。`Footer.tsx` 调 `formatDate(build.time, locale)` 时没传时区，
+日期按渲染它的运行时的时区算，Vercel 上是 UTC，加州傍晚以后的部署就成了第二天。
+
+- `src/lib/profile.ts` 加 `SITE_TIME_ZONE = 'America/Los_Angeles'`，页脚把它作为 `formatDate` 的第三个参数传入。
+  只改页脚这一处：文章、评论、侧栏的日期和 `formatDate` 的默认行为都不变。
+- `BUILD_TIME` 由 `next.config.mjs` 在构建时写成 `toISOString()`（带 Z 的 UTC 时刻）。页脚在 `[locale]` layout 里，
+  随页面在构建时或 ISR 重新生成时渲染，两种情况在 Vercel 上都是 UTC，所以必须显式指定时区。
+- `formatDate.test.ts` 加一条：`2026-12-14T03:48Z` 不指定时区是 Dec 14，用 `SITE_TIME_ZONE` 是「Dec 13, 2026」/「2026年12月13日」。
+
 ## [1.53.0] — 2026-12-13
 
 ### Added — Playground：限时上线的雪花水晶球（#185）

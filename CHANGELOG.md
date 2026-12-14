@@ -15,7 +15,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed — 人工智能硕士写明在浙江工商大学萨塞克斯人工智能学院就读（#186）
 
 学历里原来写「M.S. AI & Adaptive Systems — University of Sussex (UK)」。这个学位是在杭州读的：浙江工商大学萨塞克斯人工智能学院是教育部批准的
-中外合作办学机构，学生拿萨塞克斯大学的完整学位，毕业证书上两所学校的名字都有。「(UK)」让人以为在英国就读，背景调查时对不上。
+中外合作办学机构，学生拿萨塞克斯大学的完整学位，学位证上两所学校的名字都有。「(UK)」让人以为在英国就读，背景调查时对不上。
 
 - `src/lib/profile.ts` 的 `EDUCATION`：学位英文改为 `M.S. Artificial Intelligence & Adaptive Systems`（中文仍是「人工智能与自适应系统硕士」），
   学校改为 `University of Sussex · Sussex AI Institute, Zhejiang Gongshang University (China)`，年份不变。关于页、打印版、简历和

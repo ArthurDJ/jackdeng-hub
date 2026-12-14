@@ -92,9 +92,21 @@ export function SnowGlobe() {
 
   // Edits puff snow into the air (new letters, a line drawn through a drift)
   // or take its support away (a line rubbed out). Paused, nothing would move
-  // again, so the snow would hang in mid-air: land it at once instead.
-  const settleIfStill = (w: World) => {
-    if (!runningRef.current) landAll(w, Math.random)
+  // again, so the snow would hang in mid-air: it has to be landed. landAll
+  // relaxes the whole grid, a few milliseconds on a desktop and several
+  // times that on a phone, too much to run on every pointer move. Edits only
+  // flag it; the frame loop lands at most once a frame, and lifting the
+  // pointer lands at once so a stroke ends settled.
+  const needsLandRef = useRef(false)
+  const markForLanding = () => {
+    if (!runningRef.current) needsLandRef.current = true
+  }
+  const landNow = () => {
+    const w = worldRef.current
+    if (!w || runningRef.current || !needsLandRef.current) return
+    landAll(w, Math.random)
+    needsLandRef.current = false
+    dirtyRef.current = true
   }
   useEffect(() => { modeRef.current = mode }, [mode])
   useEffect(() => {
@@ -133,7 +145,7 @@ export function SnowGlobe() {
 
     applyTextRef.current = (s: string) => {
       setText(w, rasterize(s, font()), Math.random)
-      settleIfStill(w)
+      markForLanding()
       dirtyRef.current = true
     }
     // Shapes measured before the web font arrives are the fallback's.
@@ -228,6 +240,9 @@ export function SnowGlobe() {
           lag -= STEP
         }
       } else lag = 0
+      // Running, the flakes fall on their own; paused, land what edits stirred up.
+      if (runningRef.current) needsLandRef.current = false
+      else if (needsLandRef.current) landNow()
       if (runningRef.current || dirtyRef.current) {
         draw()
         dirtyRef.current = false
@@ -316,7 +331,7 @@ export function SnowGlobe() {
       const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (BRUSH_R / 2)))
       for (let s = 1; s <= n; s++) brush(w, x0 + ((x1 - x0) * s) / n, y0 + ((y1 - y0) * s) / n, BRUSH_R, vx, vy, Math.random)
     }
-    settleIfStill(w)
+    markForLanding()
     dirtyRef.current = true
   }
 
@@ -334,7 +349,10 @@ export function SnowGlobe() {
     ptr.x = p.x
     ptr.y = p.y
   }
-  const onPointerUp = () => { pointerRef.current.down = false }
+  const onPointerUp = () => {
+    pointerRef.current.down = false
+    landNow()
+  }
 
   const onShake = () => {
     const w = worldRef.current
@@ -348,7 +366,7 @@ export function SnowGlobe() {
     const w = worldRef.current
     if (!w) return
     clearDrawn(w)
-    settleIfStill(w)
+    markForLanding()
     dirtyRef.current = true
   }
 

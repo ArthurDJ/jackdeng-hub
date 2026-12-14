@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.53.0] — 2026-12-13
 
-### Added — Playground：限时上线的雪花水晶球（#PR）
+### Added — Playground：限时上线的雪花水晶球（#185）
 
 圣诞节期间的一个小玩具（`snow-globe`）。雪从上往下落，积在地上、积在一行字上（默认中文「圣诞快乐」、英文
 「Merry Christmas」，可以自己改，最多 24 个字符），也积在访客画的线上。「扫雪」模式下在雪堆里拖动，雪会顺着拖动方向扬起来，

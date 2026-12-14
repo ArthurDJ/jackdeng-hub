@@ -24,6 +24,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - 原来处处写 `.env.local`，本机实际只有 `.env`。查了加载顺序：脚本的 `loadEnv()` 先读 `.env` 再读 `.env.local`，
   dotenv 不覆盖已有值，同名时 `.env` 为准；Next 和 `payload migrate` 用 `@next/env`，`.env.local` 为准。
   标题、正文和 `REVALIDATE_SECRET` 那一行改成 `.env`，并写明两边的优先级。
+- `scripts/lib/refreshSite.ts` 的注释和两条提示（没配 `REVALIDATE_SECRET`、密钥对不上）里的 `.env.local` 改成 `.env`；
+  `scripts/schema-drift.ts` 的注释改成「不读任何 env 文件」。行为不变。
 
 ## [1.53.1] — 2026-12-13
 

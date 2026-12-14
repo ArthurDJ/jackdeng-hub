@@ -15,7 +15,7 @@
  * migration that does not do what the config says, shows up here instead of
  * as drift discovered months later.
  *
- * Deliberately does not load .env.local, which points at production. Both
+ * Deliberately loads no env file: .env points at production. Both
  * URLs must be on localhost.
  */
 import pg from 'pg'

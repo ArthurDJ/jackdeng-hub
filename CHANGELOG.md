@@ -10,6 +10,23 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.53.2] — 2026-12-13
+
+### Security — CLAUDE.md 改正两处：Preview 环境有生产密钥；本地环境文件是 `.env`（#188）
+
+只改文档，代码和 Vercel 设置都没动。
+
+- 「CI 与部署」原来写「Preview 环境里也没有密钥」，不对。2026-12-13 在 Vercel 上核对：`DATABASE_URI`、`PAYLOAD_SECRET`、
+  `BLOB_READ_WRITE_TOKEN`、`CRON_SECRET` 是 All Environments，只有 `REVALIDATE_SECRET` 和两个 Turnstile 变量限 Production。
+  2026-12-14 03:19 UTC 改写 main 历史、强推后，两个 9 月的分支因为 `vercel.json` 早于 #80 而按 Preview 构建，连上生产库，
+  在已删的 `tools.tool_type` 上失败，没有写入。现在写明：Vercel 项目的 Ignored Build Step 已设为「Only build production」
+  （2026-12-13）；四个变量改成只给 Production 还要所有者本人操作，记为待办；强推所有分支前要预期 Vercel 和 CI 把每个分支当新推送。
+- 原来处处写 `.env.local`，本机实际只有 `.env`。查了加载顺序：脚本的 `loadEnv()` 先读 `.env` 再读 `.env.local`，
+  dotenv 不覆盖已有值，同名时 `.env` 为准；Next 和 `payload migrate` 用 `@next/env`，`.env.local` 为准。
+  标题、正文和 `REVALIDATE_SECRET` 那一行改成 `.env`，并写明两边的优先级。
+- `scripts/lib/refreshSite.ts` 的注释和两条提示（没配 `REVALIDATE_SECRET`、密钥对不上）里的 `.env.local` 改成 `.env`；
+  `scripts/schema-drift.ts` 的注释改成「不读任何 env 文件」。行为不变。
+
 ## [1.53.1] — 2026-12-13
 
 ### Fixed — 页脚的部署日期按加州时间显示（#187）

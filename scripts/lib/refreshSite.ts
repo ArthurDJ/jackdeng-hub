@@ -6,7 +6,7 @@
  * revalidation. A deploy does not reliably do it either: Vercel keeps the
  * data caches (sidebar, search) across deployments.
  *
- * Needs REVALIDATE_SECRET in .env.local, the same value as in Vercel's
+ * Needs REVALIDATE_SECRET in .env, the same value as in Vercel's
  * Production environment. Without it the script says so and carries on;
  * nothing here ever fails the write that came before it.
  */
@@ -30,7 +30,7 @@ export async function refreshLiveSite({
   const secret = env.REVALIDATE_SECRET?.trim()
   const later = 'They update within the hour, or at once after saving anything in /admin.'
   if (!secret) {
-    log(`Live pages not refreshed: REVALIDATE_SECRET is not set in .env.local. ${later}`)
+    log(`Live pages not refreshed: REVALIDATE_SECRET is not set in .env. ${later}`)
     return 'skipped'
   }
   const site = (env.SITE_URL ?? SITE_URL).replace(/\/+$/, '')
@@ -45,7 +45,7 @@ export async function refreshLiveSite({
     }
     const why =
       res.status === 503 ? 'the site has no REVALIDATE_SECRET (set it in Vercel, Production, and redeploy)'
-      : res.status === 401 ? 'the site refused the secret: .env.local and Vercel hold different values'
+      : res.status === 401 ? 'the site refused the secret: .env and Vercel hold different values'
       : `the site answered ${res.status}`
     log(`Live pages not refreshed: ${why}. ${later}`)
   } catch (err) {

@@ -21,10 +21,14 @@
     写完再测。
 - 提交信息和 PR 标题用英文 conventional commits（`fix(scope): …`），squash 合并。
 
-## `.env.local` 指向生产库
+## `.env` 指向生产库
 
-- `.env.local` 里的 `DATABASE_URI` 是**生产 Supabase**。凡是连库的命令（`npm run dev`、
-  `tsx` 脚本、`npm run migrate`）打的都是生产。
+- `.env` 里的 `DATABASE_URI` 是**生产 Supabase**。凡是连库的命令（`npm run dev`、
+  `tsx` 脚本、`npm run migrate`）打的都是生产。本机只有 `.env`，没有 `.env.local`。
+- 两个文件都会读，但同名变量谁优先不一样：脚本的 `loadEnv()`（`scripts/lib/env.ts`）先读 `.env`
+  再读 `.env.local`，dotenv 不覆盖已有的值，所以 `.env` 为准；`next dev` / `next build` 和
+  `payload migrate` 走 `@next/env`，`.env.local` 为准。shell 里已经设了的变量两边都不覆盖。
+  只留一个文件，免得脚本和网站连到不同的库。
 - Payload 的 schema 推送默认关闭：`src/payload.config.ts` 的 `push` 只在
   `PAYLOAD_SCHEMA_PUSH=1` 且库在 localhost 时打开，供 CI 的 schema-drift 检查用（#46、#54）。
 - `scripts/` 下写库的脚本由 `requireApply()`（`scripts/lib/env.ts`）守着：库不在本机
@@ -54,8 +58,12 @@
   请求线上页面，包括应该返回 404 的路径和所有站内链接。
 - 每晚 `.github/workflows/backup.yml` 把 `public` schema 用 age 加密后存成 artifact（保留 30 天），
   设置和恢复见 `AI_DEPLOY.md` 的「Backups」。仓库是公开的，备份必须先加密再上传。
-- 没有 Preview 部署：`vercel.json` 的 `ignoreCommand`（`scripts/vercel-ignore-build.sh`）
-  跳过所有非 production 构建，Preview 环境里也没有密钥。PR 的构建验证靠 CI。
+- 没有 Preview 部署，PR 的构建验证靠 CI。Preview 构建拦在两层：`vercel.json` 的 `ignoreCommand`
+  （`scripts/vercel-ignore-build.sh`，#80，只对带着它的提交有效），和 Vercel 项目设置的
+  Ignored Build Step =「Only build production」（2026-12-13）。后者不要改回去。
+- `DATABASE_URI`、`PAYLOAD_SECRET`、`BLOB_READ_WRITE_TOKEN`、`CRON_SECRET` 应该只给 Production。
+  目前还没限定（要所有者在 Vercel 上操作），在那之前上面两层一层都不能撤。经过见 CHANGELOG 1.53.2。
+- 改写历史、强推所有分支之前，要预期 Vercel 和 CI 把每个分支都当成新推送。
 - `next dev` 不做静态渲染，请求期的错误在 dev 里看不到（#26）。改了渲染路径，用
   `next build && next start` 验证。
 
@@ -97,4 +105,4 @@
   上传题图需要 `BLOB_READ_WRITE_TOKEN`，没有时脚本会拒绝上传。正文插图写成单独一行的
   `![alt](file.png "图注")`，文件放在 `DRAFTS_DIR`，同样按文件名复用 media、没有 token 不上传。
 - 写库脚本带 `--apply` 写完生产库后，会调 `POST /api/revalidate` 让线上缓存立刻失效（`scripts/lib/refreshSite.ts`，#107），
-  需要 `.env.local` 和 Vercel 里有同一个 `REVALIDATE_SECRET`。没配时页面最长一小时后更新；部署不一定刷新侧栏和搜索这两个数据缓存。
+  需要 `.env` 和 Vercel 里有同一个 `REVALIDATE_SECRET`。没配时页面最长一小时后更新；部署不一定刷新侧栏和搜索这两个数据缓存。

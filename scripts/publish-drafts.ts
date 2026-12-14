@@ -303,6 +303,45 @@ const POSTS = [
     category: 'backend',
     tags: ['ai'],
   },
+  // 12–14: no cover chosen yet (the candidates are waiting on the owner), so
+  // `hero` is left out and the post goes in without one; add the hero fields
+  // later and attach it with --cover-only.
+  {
+    md: '12-history-rewrite-en.md',
+    mdZh: '12-history-rewrite-zh.md',
+    titleZh: '改写 git 历史以后，Vercel 拿 9 月的分支连着生产库构建了一遍',
+    excerptZh: '改写历史、强推所有分支以后，两个比「跳过 Preview」规则还早的 9 月分支按 Preview 构建，连上了生产库。放在仓库里的规则，只管得到带着它的提交。',
+    slug: 'history-rewrite-preview-builds',
+    title: 'A history rewrite got old branches built against production',
+    excerpt:
+      'I rewrote history and force-pushed every branch. Two September branches older than the rule that skips Previews got built against production.',
+    category: 'full-stack',
+    tags: ['security', 'vercel'],
+  },
+  {
+    md: '13-rls-no-policy-en.md',
+    mdZh: '13-rls-no-policy-zh.md',
+    titleZh: 'Supabase 报了 21 条「RLS Enabled No Policy」，我一条都没改',
+    excerptZh: 'Security Advisor 列出 21 条 INFO，全是「开了 RLS 没写策略」。这个站不走 Data API，这正是想要的状态。怎么读这份报告。',
+    slug: 'rls-enabled-no-policy',
+    title: '21 "RLS Enabled No Policy" notices I left alone',
+    excerpt:
+      "Security Advisor listed 21 INFO items, all \"RLS enabled, no policy\". This site never uses the Data API, so that's the intended state.",
+    category: 'full-stack',
+    tags: ['security', 'postgresql', 'payload-cms'],
+  },
+  {
+    md: '14-education-line-en.md',
+    mdZh: '14-education-line-zh.md',
+    titleZh: '把学历那一行写准，再让简历留在一页上',
+    excerptZh: '学历里的「(UK)」让人以为我在英国读的书。改成两校并列以后，结构化数据要列出两所学校，简历也差点变成两页。',
+    slug: 'getting-the-education-line-right',
+    title: 'Fixing my education line, and keeping the résumé to one page',
+    excerpt:
+      'A "(UK)" on my education line suggested I studied in the UK. Naming both universities meant fixing the structured data and the résumé margins.',
+    category: 'full-stack',
+    tags: ['nextjs', 'typescript'],
+  },
 ]
 
 // Blogs.excerpt is capped at 150 characters. Payload reports the overflow as a

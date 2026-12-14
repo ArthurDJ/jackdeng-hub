@@ -735,6 +735,43 @@
   }
   .ds-search-btn:hover { border-color: var(--border-strong); color: var(--text-secondary); }
   .ds-search-btn:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+  /* ── Seasonal snowfall toggle (Navbar, SnowToggle.tsx) ──
+     Same box as the phone theme button: 30×30, 6px radius, tertiary icon.
+     Positioned out of flow just left of the navbar's right-hand group, so
+     appearing after mount moves nothing else in the bar (no layout shift).
+     From 640px (where the centre links appear) to about 860px the bar has no
+     room for it (at 640 it already overflows by ~15px): the button would sit
+     on top of the last link. It is hidden in that band, with some margin; the
+     snow itself still runs there. Measured in en, the longer locale. */
+  .ds-snow-toggle {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 4px);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-default),
+      color var(--duration-base) var(--ease-default);
+  }
+  .ds-snow-toggle svg { transition: opacity var(--duration-base) var(--ease-default); }
+  .ds-snow-toggle[aria-pressed='true'] { color: var(--text-secondary); }
+  .ds-snow-toggle[aria-pressed='false'] svg { opacity: 0.55; }
+  .ds-snow-toggle:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .ds-snow-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  @media (min-width: 640px) and (max-width: 895.98px) {
+    .ds-snow-toggle { display: none; }
+  }
   .ds-kbd {
     padding: 1px 5px;
     border: 1px solid var(--border-default);

@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import {
+  isSnowSeason,
+  parseSnowOverride,
+  resolveSnow,
+  snowFlakeCount,
+  snowSeasonYear,
+  snowStorageKey,
+} from './snowSeason'
+
+// Local-time constructors (month is 0-based): the window is read in the
+// visitor's local time, and vitest pins TZ to UTC, so these are exact.
+const at = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min)
+
+describe('isSnowSeason', () => {
+  it('starts at midnight on 20 December', () => {
+    expect(isSnowSeason(at(2026, 12, 19, 23, 59))).toBe(false)
+    expect(isSnowSeason(at(2026, 12, 20, 0, 0))).toBe(true)
+  })
+
+  it('runs through 1 January and stops on the 2nd', () => {
+    expect(isSnowSeason(at(2026, 12, 31, 23, 59))).toBe(true)
+    expect(isSnowSeason(at(2027, 1, 1, 0, 0))).toBe(true)
+    expect(isSnowSeason(at(2027, 1, 1, 23, 59))).toBe(true)
+    expect(isSnowSeason(at(2027, 1, 2, 0, 0))).toBe(false)
+  })
+
+  it('is off the rest of the year', () => {
+    for (const d of [at(2026, 12, 13), at(2026, 7, 1), at(2027, 1, 20), at(2026, 11, 30)]) {
+      expect(isSnowSeason(d)).toBe(false)
+    }
+  })
+
+  it('recurs every year', () => {
+    expect(isSnowSeason(at(2030, 12, 25))).toBe(true)
+    expect(isSnowSeason(at(2031, 1, 1))).toBe(true)
+  })
+
+  it('handles a window that does not wrap', () => {
+    const season = { start: { month: 3, day: 1 }, end: { month: 3, day: 5 } }
+    expect(isSnowSeason(at(2026, 3, 3), season)).toBe(true)
+    expect(isSnowSeason(at(2026, 3, 6), season)).toBe(false)
+    expect(isSnowSeason(at(2026, 2, 28), season)).toBe(false)
+  })
+})
+
+describe('snowSeasonYear', () => {
+  it('is the year the season started', () => {
+    expect(snowSeasonYear(at(2026, 12, 20))).toBe(2026)
+    expect(snowSeasonYear(at(2026, 12, 31, 23, 59))).toBe(2026)
+    expect(snowSeasonYear(at(2027, 1, 1, 23, 59))).toBe(2026)
+  })
+
+  it('is the current year outside the season (the ?snow=1 override)', () => {
+    expect(snowSeasonYear(at(2026, 12, 13))).toBe(2026)
+    expect(snowSeasonYear(at(2027, 6, 1))).toBe(2027)
+  })
+})
+
+describe('parseSnowOverride', () => {
+  it('reads ?snow=1 and ?snow=0', () => {
+    expect(parseSnowOverride('?snow=1')).toBe(true)
+    expect(parseSnowOverride('?snow=0')).toBe(false)
+    expect(parseSnowOverride('?a=b&snow=1')).toBe(true)
+  })
+
+  it('ignores anything else', () => {
+    expect(parseSnowOverride('')).toBeNull()
+    expect(parseSnowOverride('?snow=true')).toBeNull()
+    expect(parseSnowOverride('?snow')).toBeNull()
+  })
+})
+
+describe('resolveSnow', () => {
+  const never = () => false
+  const base = { search: '', reducedMotion: false, storedOff: never }
+
+  it('is unavailable outside the season', () => {
+    expect(resolveSnow({ ...base, now: at(2026, 12, 13) })).toMatchObject({ available: false, enabled: false })
+  })
+
+  it('is on by default in the season', () => {
+    expect(resolveSnow({ ...base, now: at(2026, 12, 24) })).toEqual({ available: true, enabled: true, seasonYear: 2026 })
+  })
+
+  it('stays off for the season once switched off, keyed by the season year', () => {
+    const keys: string[] = []
+    const storedOff = (k: string) => { keys.push(k); return k === snowStorageKey(2026) }
+    expect(resolveSnow({ ...base, storedOff, now: at(2027, 1, 1) })).toMatchObject({ available: true, enabled: false })
+    expect(keys).toEqual(['jd-snow-off-2026'])
+    // Next season the old flag no longer matches.
+    expect(resolveSnow({ ...base, storedOff, now: at(2027, 12, 20) })).toMatchObject({ available: true, enabled: true })
+  })
+
+  it('lets ?snow=1 and ?snow=0 override the date', () => {
+    expect(resolveSnow({ ...base, search: '?snow=1', now: at(2026, 12, 13) })).toMatchObject({ available: true, enabled: true })
+    expect(resolveSnow({ ...base, search: '?snow=0', now: at(2026, 12, 25) })).toMatchObject({ available: false, enabled: false })
+  })
+
+  it('keeps the visitor\'s choice under ?snow=1', () => {
+    const storedOff = (k: string) => k === 'jd-snow-off-2026'
+    expect(resolveSnow({ ...base, storedOff, search: '?snow=1', now: at(2026, 12, 13) })).toMatchObject({ available: true, enabled: false })
+  })
+
+  it('shows nothing with reduced motion, even when forced', () => {
+    expect(resolveSnow({ ...base, reducedMotion: true, now: at(2026, 12, 24) })).toMatchObject({ available: false, enabled: false })
+    expect(resolveSnow({ ...base, reducedMotion: true, search: '?snow=1', now: at(2026, 12, 13) })).toMatchObject({ available: false, enabled: false })
+  })
+})
+
+describe('snowFlakeCount', () => {
+  it('scales with the viewport and stays sparse', () => {
+    expect(snowFlakeCount(375, 812)).toBe(11)
+    expect(snowFlakeCount(1440, 900)).toBe(46)
+    expect(snowFlakeCount(2560, 1440)).toBe(48)
+    expect(snowFlakeCount(200, 200)).toBe(8)
+    expect(snowFlakeCount(0, 0)).toBe(8)
+  })
+})

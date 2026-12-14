@@ -55,7 +55,10 @@
     "language": "Language",
     "tools": "Playground",
     "themeGroup": "Theme",
-    "uses": "Uses"
+    "uses": "Uses",
+    "snow": "Snowfall",
+    "snowTurnOn": "Turn snowfall on",
+    "snowTurnOff": "Turn snowfall off"
   },
   "home": {
     "title": "Full-Stack Engineer · Backend & Data",

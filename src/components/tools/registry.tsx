@@ -38,6 +38,10 @@ export const BUILTIN_TOOLS: Record<string, ComponentType<BuiltinToolProps>> = {
     import('./CronExplainer').then((m) => m.CronExplainer)),
   'meta-scrub': dynamic(() =>
     import('./MetaScrub').then((m) => m.MetaScrub)),
+  // Seasonal: after the holidays set the record offline in /admin (the page
+  // then 404s and drops off /tools); keep the component for next year.
+  'snow-globe': dynamic(() =>
+    import('./SnowGlobe').then((m) => m.SnowGlobe)),
 }
 
 export function getBuiltinTool(slug: string) {

@@ -101,6 +101,8 @@ A tool is a record in the `Tools` collection. A built-in tool also has a compone
 
 **Visibility.** A tool is listed on `/tools`, in the sitemap and in search only when it is `status: online` and `accessControl: public`. Its detail page, `/[locale]/tools/[slug]`, also renders `maintenance` tools, with a badge. A `private` or `offline` tool returns 404 to everyone, the signed-in owner included; manage those in `/admin`. Pages query through Payload's Local API, which skips collection access control, so every public query filters on these two fields itself (#50).
 
+**Seasonal tools.** To take a tool down for a while (the snow globe, `snow-globe`, is up for the holidays only), set its record to `offline` in `/admin`. Don't delete the record: `add-playground-tools.ts` would create it again as online. Leave the component registered; switching the record back to `online` brings it back.
+
 **What the detail page renders** (`src/app/[locale]/tools/[slug]/page.tsx`), first match wins:
 1. The component registered for the slug.
 2. An iframe, when `embedType: iframe` and `embedUrl` is set.

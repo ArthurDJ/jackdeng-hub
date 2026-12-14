@@ -55,7 +55,10 @@
     "language": "语言",
     "tools": "实验",
     "themeGroup": "主题",
-    "uses": "在用"
+    "uses": "在用",
+    "snow": "飘雪",
+    "snowTurnOn": "打开飘雪",
+    "snowTurnOff": "关闭飘雪"
   },
   "home": {
     "title": "全栈工程师 · 专注后端与数据",

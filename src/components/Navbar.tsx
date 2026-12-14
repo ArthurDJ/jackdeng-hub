@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import { ThemeToggle } from './ThemeToggle'
+import { SnowToggle } from './SnowToggle'
 import { commandPaletteStore } from '@/store/commandPaletteStore'
 
 const noopSubscribe = () => () => {}
@@ -87,10 +88,10 @@ export function Navbar() {
             <li key={href}>
               <Link
                 href={href}
+                className="ds-nav-link"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  padding: '5px 10px',
                   borderRadius: 6,
                   fontSize: 14,
                   fontWeight: 510,
@@ -115,8 +116,10 @@ export function Navbar() {
           ))}
         </ul>
 
-        {/* Right actions */}
-        <div className="flex items-center gap-1">
+        {/* Right actions. `relative` anchors the seasonal snow toggle, which
+            sits just left of this group out of flow (SnowToggle.tsx). */}
+        <div className="relative flex items-center gap-1">
+          <SnowToggle />
 
           {/* Search — desktop */}
           <button

@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.52.0] — 2026-12-13
 
-### Added — 12 月 20 日到 1 月 1 日全站飘雪，顶栏可以关掉（#PR）
+### Added — 12 月 20 日到 1 月 1 日全站飘雪，顶栏可以关掉（#184）
 
 圣诞到元旦期间，公开页面上落一点稀疏的雪。作品集网站，只想要一点安静的节日感，不做装饰。
 

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import {
-  brush, clearDrawn, createWorld, flakeStep, messageLines, scatter, setText, settleStep, shake,
+  brush, clearDrawn, createWorld, flakeStep, landAll, messageLines, scatter, setText, settleStep, shake,
   shakeFromMotion, stampLine, wind, TEXT, type Vec3, type World,
 } from '@/lib/snowGlobe'
 
@@ -25,7 +25,8 @@ import {
  *
  * With reduced motion the globe starts with all its snow settled and nothing
  * moving; "Let it snow" starts it, and Shake (the visitor's own action)
- * starts it too.
+ * starts it too. While the globe is still (paused or that still start), an
+ * edit lands the snow it disturbs at once rather than leave it in mid-air.
  */
 
 const COLS = 300
@@ -88,6 +89,13 @@ export function SnowGlobe() {
   const pointerRef = useRef<{ x: number; y: number; down: boolean }>({ x: 0, y: 0, down: false })
 
   useEffect(() => { runningRef.current = running }, [running])
+
+  // Edits puff snow into the air (new letters, a line drawn through a drift)
+  // or take its support away (a line rubbed out). Paused, nothing would move
+  // again, so the snow would hang in mid-air: land it at once instead.
+  const settleIfStill = (w: World) => {
+    if (!runningRef.current) landAll(w, Math.random)
+  }
   useEffect(() => { modeRef.current = mode }, [mode])
   useEffect(() => {
     textRef.current = text
@@ -119,9 +127,13 @@ export function SnowGlobe() {
     setText(w, rasterize(textRef.current, font()), Math.random)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     scatter(w, TOTAL, reduced ? 0 : 0.45, Math.random)
+    // The state catches up on the next render; the font callback below can
+    // come first, and has to see a still globe as still.
+    if (reduced) runningRef.current = false
 
     applyTextRef.current = (s: string) => {
       setText(w, rasterize(s, font()), Math.random)
+      settleIfStill(w)
       dirtyRef.current = true
     }
     // Shapes measured before the web font arrives are the fallback's.
@@ -304,6 +316,7 @@ export function SnowGlobe() {
       const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (BRUSH_R / 2)))
       for (let s = 1; s <= n; s++) brush(w, x0 + ((x1 - x0) * s) / n, y0 + ((y1 - y0) * s) / n, BRUSH_R, vx, vy, Math.random)
     }
+    settleIfStill(w)
     dirtyRef.current = true
   }
 
@@ -335,6 +348,7 @@ export function SnowGlobe() {
     const w = worldRef.current
     if (!w) return
     clearDrawn(w)
+    settleIfStill(w)
     dirtyRef.current = true
   }
 

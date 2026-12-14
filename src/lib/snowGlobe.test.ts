@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DRAWN, TEXT, addFlake, brush, clearDrawn, createWorld, flakeStep, isFree, mass, messageLines,
+  DRAWN, TEXT, addFlake, brush, clearDrawn, createWorld, flakeStep, isFree, landAll, mass, messageLines,
   relax, scatter, setText, settleStep, shake, shakeFromMotion, stampLine, terminal, wind, type World,
 } from './snowGlobe'
 
@@ -314,5 +314,50 @@ describe('a flake that hits a wall side-on', () => {
     expect(w.fvx[0]).toBeLessThanOrEqual(0)
     for (let s = 0; s < 600 && w.count; s++) flakeStep(w, 0)
     expect(w.snow.slice(19 * 10).reduce((n, c) => n + c, 0)).toBe(1)
+  })
+})
+
+describe('landAll', () => {
+  const resting = (w: World) => {
+    for (let y = 0; y < w.rows - 1; y++) {
+      for (let x = 0; x < w.cols; x++) if (at(w, x, y)) expect(isFree(w, x, y + 1), `${x},${y}`).toBe(false)
+    }
+  }
+
+  it('brings a paused globe to rest after retyping, drawing and clearing lines', () => {
+    const random = seeded(17)
+    const w = createWorld(90, 54)
+    const a = new Uint8Array(90 * 54)
+    for (let x = 20; x < 70; x++) for (let y = 18; y < 24; y++) a[y * 90 + x] = 1
+    setText(w, a, random)
+    stampLine(w, 5, 40, 85, 38, 1.5, random)
+    scatter(w, 1200, 0.4, random)
+    expect(w.count).toBeGreaterThan(0)
+
+    // What the component does to a paused globe: edits, then landAll.
+    const b = new Uint8Array(90 * 54)
+    for (let x = 10; x < 80; x++) for (let y = 12; y < 16; y++) b[y * 90 + x] = 1
+    setText(w, b, random)
+    landAll(w, random)
+    expect(w.count).toBe(0)
+    expect(mass(w)).toBe(1200)
+    resting(w)
+
+    stampLine(w, 0, 30, 89, 30, 2, random)
+    landAll(w, random)
+    clearDrawn(w)
+    landAll(w, random)
+    expect(w.count).toBe(0)
+    expect(mass(w)).toBe(1200)
+    resting(w)
+  })
+
+  it('lands a flake caught inside something solid on top of it', () => {
+    const w = createWorld(6, 10)
+    w.solid[5 * 6 + 2] = DRAWN
+    addFlake(w, 2.5, 5.5, 0, 0, 0)
+    landAll(w, seeded(18))
+    expect(w.count).toBe(0)
+    expect(at(w, 2, 4)).toBe(1)
   })
 })

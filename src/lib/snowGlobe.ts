@@ -248,6 +248,50 @@ export function relax(w: World, steps: number, random: Random): void {
 }
 
 /**
+ * Settle a cell's worth of snow for something at (cx, cy): straight down to
+ * the first cell with something under it, or, when (cx, cy) is itself taken,
+ * on the first free cell above. Failing both (the column is full), the free
+ * cell nearest the floor in the nearest column that has one.
+ */
+function landAt(w: World, cx: number, cy: number): boolean {
+  const { cols, rows } = w
+  const x = Math.min(cols - 1, Math.max(0, cx))
+  let y = Math.min(rows - 1, Math.max(0, cy))
+  if (isFree(w, x, y)) {
+    while (isFree(w, x, y + 1)) y++
+    w.snow[y * cols + x] = 1
+    return true
+  }
+  for (let up = y - 1; up >= 0; up--) {
+    if (isFree(w, x, up)) { w.snow[up * cols + x] = 1; return true }
+  }
+  for (let d = 1; d < cols; d++) {
+    for (const nx of [x - d, x + d]) {
+      if (nx < 0 || nx >= cols) continue
+      for (let ny = rows - 1; ny >= 0; ny--) {
+        if (isFree(w, nx, ny)) { w.snow[ny * cols + nx] = 1; return true }
+      }
+    }
+  }
+  return false
+}
+
+/**
+ * Bring everything to rest at once: every flake in the air lands below where
+ * it is, and settled snow left hanging (a line rubbed out under it) drops.
+ * For a paused globe, where an edit would otherwise leave snow frozen in
+ * mid-air. A few relax steps let what landed slump a little; straight drops
+ * alone stack each puff into a thin spike. No snow is lost unless the globe
+ * is completely full.
+ */
+export function landAll(w: World, random: Random, relaxSteps = 40): void {
+  for (let i = w.count - 1; i >= 0; i--) {
+    if (landAt(w, Math.floor(w.fx[i]), Math.floor(w.fy[i]))) removeFlake(w, i)
+  }
+  relax(w, relaxSteps, random)
+}
+
+/**
  * Put `total` snow into an empty globe: a share in the air at random heights,
  * the rest dropped straight down onto whatever is below and then relaxed into
  * drifts, so the first frame already shows snow on the floor and the words.

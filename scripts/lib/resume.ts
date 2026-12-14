@@ -101,7 +101,10 @@ export function renderResumeHtml(): string {
 <meta charset="utf-8">
 <title>Jie (Jack) Deng - Resume</title>
 <style>
-  @page { size: Letter; margin: 0.45in 0.55in; }
+  /* Top/bottom cut from 0.45in to keep the résumé on one page after the longer
+     Sussex school line wrapped to two. Checked with Chrome on Windows (Arial);
+     a Mac render (Helvetica Neue) may need re-checking. */
+  @page { size: Letter; margin: 0.42in 0.55in; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 9.5pt/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111; }
   a { color: inherit; text-decoration: none; }

@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { AdminLink } from '@/components/AdminLink'
 import { buildInfo } from '@/lib/buildInfo'
 import { formatDate } from '@/lib/formatDate'
+import { SITE_TIME_ZONE } from '@/lib/profile'
 
 interface FooterProps {
   className?: string
@@ -31,7 +32,7 @@ export async function Footer({ className }: FooterProps) {
             </p>
             {build.time && (
               <p className="font-mono text-ds-tertiary" style={{ fontSize: 12 }}>
-                {t('deployed', { date: formatDate(build.time, locale) })}
+                {t('deployed', { date: formatDate(build.time, locale, SITE_TIME_ZONE) })}
                 {build.commit && build.commitUrl && (
                   <>
                     {' · '}

@@ -16,6 +16,9 @@ export const RESUME_URL = '/resume.pdf'
 
 export const SITE_HOST = 'www.jackdeng.cc'
 
+/** The site is based in California, and Vercel renders in UTC. */
+export const SITE_TIME_ZONE = 'America/Los_Angeles'
+
 /**
  * A link as it should read on paper: no scheme, no trailing slash, and an
  * email address rather than a mailto: URL. Printed pages cannot be clicked,

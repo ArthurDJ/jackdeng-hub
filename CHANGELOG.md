@@ -41,7 +41,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Vercel Analytics 脚本 404 之外没有报错，375px 下 `scrollWidth` 等于视口宽度。没验证的：真实手机摇动、后台标签页暂停（浏览器面板在后台，
 rAF 本来就被节流，测不出区别），以及真正的 `/tools/snow-globe` 页面（要等记录写进库）。
 
-**上线步骤。** 部署之后写工具记录：`npx tsx scripts/add-playground-tools.ts` 看计划，确认后再带 `--apply`。在那之前这个工具不出现在 `/tools`。
+**上线步骤。** 合并部署后先不写库。12 月 20 日和全站飘雪一起上线：当天先问过维护者，再写工具记录，`npx tsx scripts/add-playground-tools.ts` 看计划，确认后再带 `--apply`。在那之前这个工具不出现在 `/tools`，Playground 日志里这一条（日期定为 2026-12-20）也不显示。
 
 ## [1.52.1] — 2026-12-13
 

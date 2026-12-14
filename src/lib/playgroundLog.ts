@@ -24,7 +24,7 @@ export interface LogEntry {
 }
 
 export const PLAYGROUND_LOG: LogEntry[] = [
-  { id: 'snowGlobe', date: '2026-12-13', kind: 'launch', pr: 185, slugs: ['snow-globe'] },
+  { id: 'snowGlobe', date: '2026-12-20', kind: 'launch', pr: 185, slugs: ['snow-globe'] },
   { id: 'utilities', date: '2026-10-31', kind: 'launch', pr: 134, slugs: ['epoch-converter', 'cron-explainer', 'meta-scrub'] },
   { id: 'devDay', date: '2026-09-28', kind: 'launch', pr: 94, slugs: ['dev-day'] },
   { id: 'batchThree', date: '2026-09-28', kind: 'launch', pr: 93, slugs: ['dbt-terminal', 'text-vortex', 'blueprint-type', 'falling-skills'] },

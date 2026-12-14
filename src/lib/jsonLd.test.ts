@@ -35,6 +35,7 @@ describe('personJsonLd', () => {
     expect(person.alumniOf.map((s) => s.name)).toEqual([
       'Northeastern University',
       'University of Sussex',
+      'Zhejiang Gongshang University',
       'Ningbo Tech University',
     ])
   })

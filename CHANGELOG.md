@@ -10,6 +10,22 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.52.1] — 2026-12-13
+
+### Fixed — 人工智能硕士写明在浙江工商大学萨塞克斯人工智能学院就读（#186）
+
+学历里原来写「M.S. AI & Adaptive Systems — University of Sussex (UK)」。这个学位是在杭州读的：浙江工商大学萨塞克斯人工智能学院是教育部批准的
+中外合作办学机构，学生拿萨塞克斯大学的完整学位，学位证上两所学校的名字都有。「(UK)」让人以为在英国就读，背景调查时对不上。
+
+- `src/lib/profile.ts` 的 `EDUCATION`：学位英文改为 `M.S. Artificial Intelligence & Adaptive Systems`（中文仍是「人工智能与自适应系统硕士」），
+  学校改为 `University of Sussex · Sussex AI Institute, Zhejiang Gongshang University (China)`，年份不变。关于页、打印版、简历和
+  结构化数据都从这里取。
+- 学历条目加了可选的 `institutions`。Person 结构化数据的 `alumniOf` 原来是把 `school` 末尾的「(…)」去掉当校名，新字符串会变成一个
+  不存在的机构名；有 `institutions` 时改用它，这一条给出 University of Sussex 和 Zhejiang Gongshang University 两所，其他条目照旧。
+  `jsonLd.test.ts` 的期望值随之更新。
+- 简历 PDF 重新生成。新的学校名在简历上折成两行，把最后一行学历挤到了第二页，所以 `scripts/lib/resume.ts` 的页面上下边距从 0.45in
+  改为 0.42in（左右仍是 0.55in），内容一字没删。这是在 Windows 的 Chrome（Arial）上验的一页；Mac 上用 Helvetica Neue 渲染时要再看一次。
+
 ## [1.52.0] — 2026-12-13
 
 ### Added — 12 月 20 日到 1 月 1 日全站飘雪，顶栏可以关掉（#184）

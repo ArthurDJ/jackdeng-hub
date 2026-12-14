@@ -121,9 +121,18 @@ export const TIMELINE = [
   },
 ]
 
+type Education = {
+  year: { en: string; zh: string }
+  degree: { en: string; zh: string }
+  school: string
+  completed: boolean
+  /** The organisations behind `school`, for JSON-LD, when it names more than one. */
+  institutions?: string[]
+}
+
 // Newest first, the way the résumé lists them. School names stay in English
 // on both pages, as they read on the résumé.
-export const EDUCATION = [
+export const EDUCATION: Education[] = [
   {
     year: { en: '07/2026 – present', zh: '07/2026 – 至今' },
     degree: { en: 'M.S. Engineering Management (in progress)', zh: '工程管理硕士（在读）' },
@@ -138,9 +147,12 @@ export const EDUCATION = [
   },
   {
     year: { en: '10/2020 – 02/2022', zh: '10/2020 – 02/2022' },
-    degree: { en: 'M.S. AI & Adaptive Systems', zh: '人工智能与自适应系统硕士' },
-    school: 'University of Sussex (UK)',
+    degree: { en: 'M.S. Artificial Intelligence & Adaptive Systems', zh: '人工智能与自适应系统硕士' },
+    // Taught in Hangzhou at the joint institute; the degree is Sussex's and
+    // the certificate names both universities.
+    school: 'University of Sussex · Sussex AI Institute, Zhejiang Gongshang University (China)',
     completed: true,
+    institutions: ['University of Sussex', 'Zhejiang Gongshang University'],
   },
   {
     year: { en: '09/2016 – 06/2020', zh: '09/2016 – 06/2020' },
@@ -170,11 +182,14 @@ export function personJsonLd(base: string, locale: 'en' | 'zh', headline: string
     description: headline,
     address: { '@type': 'PostalAddress', addressRegion: 'CA', addressCountry: 'US' },
     worksFor: { '@type': 'Organization', name: TIMELINE[0].place },
-    // Schools finished, without the "(UK)" / "(China)" the résumé adds for readers.
-    alumniOf: EDUCATION.filter((e) => e.completed).map((e) => ({
-      '@type': 'CollegeOrUniversity',
-      name: e.school.replace(/ \(.*\)$/, ''),
-    })),
+    // Schools finished, without the "(China)" the résumé adds for readers; a
+    // joint programme lists each university on its own.
+    alumniOf: EDUCATION.filter((e) => e.completed).flatMap((e) =>
+      (e.institutions ?? [e.school.replace(/ \(.*\)$/, '')]).map((name) => ({
+        '@type': 'CollegeOrUniversity',
+        name,
+      })),
+    ),
     knowsAbout: SKILLS.flatMap((s) => s.items),
     sameAs: PROFILE_LINKS.filter((l) => l.href.startsWith('https://')).map((l) => l.href),
   }

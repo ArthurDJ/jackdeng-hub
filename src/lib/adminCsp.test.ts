@@ -16,7 +16,8 @@ describe('admin CSP and Monaco', () => {
     const loaderDir = require.resolve('@monaco-editor/loader', {
       paths: [require.resolve('@monaco-editor/react')],
     })
-    const loaderConfig = readFileSync(loaderDir.replace(/lib\/.*$/, 'lib/es/config/index.js'), 'utf8')
+    // [\\/]: require.resolve returns backslashes on Windows.
+    const loaderConfig = readFileSync(loaderDir.replace(/lib[\\/].*$/, 'lib/es/config/index.js'), 'utf8')
     const vs = loaderConfig.match(/vs:\s*'([^']+)'/)?.[1]
     expect(vs, 'path the loader fetches Monaco from').toBeDefined()
     expect(vs!.startsWith(allowed!)).toBe(true)

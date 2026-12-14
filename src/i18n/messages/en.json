@@ -293,7 +293,8 @@
         "renamed": "Tools became the Playground, subtitled \"Small experiments that run in your browser.\" The automation engine was switched off at the same time and removed later.",
         "gameOfLife": "Falling Sand gained a second mode, Conway's Game of Life. It shares the sandbox's canvas and steps one generation at a time while paused.",
         "fallingSand": "The first piece: a grain-by-grain sandbox for pouring sand, water and stone.",
-        "utilities": "The first utilities: a Unix timestamp converter, a cron expression explainer, and a scrubber that strips camera, GPS and AI-prompt metadata from images without re-encoding them."
+        "utilities": "The first utilities: a Unix timestamp converter, a cron expression explainer, and a scrubber that strips camera, GPS and AI-prompt metadata from images without re-encoding them.",
+        "snowGlobe": "A snow globe, up for the holidays only. Snow settles on your words and drawings; shake it and everything flies up again."
       }
     },
     "status": {
@@ -552,6 +553,23 @@
         "unsupported": "Only JPEG and PNG are supported.",
         "corrupt": "This file looks damaged; nothing was changed."
       }
+    },
+    "snow": {
+      "limited": "Limited time · up for the holidays",
+      "canvasLabel": "A snow globe. Snow settles on the words “{text}” and on anything you draw.",
+      "canvasLabelEmpty": "A snow globe. Snow settles on anything you draw.",
+      "defaultText": "Merry Christmas",
+      "modeLabel": "Pointer",
+      "draw": "Draw",
+      "brush": "Brush snow",
+      "message": "Words",
+      "shake": "Shake",
+      "pause": "Pause",
+      "play": "Let it snow",
+      "clear": "Clear lines",
+      "motion": "Shake the phone",
+      "motionDenied": "Motion access was turned down. The Shake button does the same thing.",
+      "hint": "Snow piles up on the words and on anything you draw. Switch to Brush snow and drag through a drift to write in it, or press Shake to send it all flying. On a phone you can shake the phone itself. With reduced motion the globe starts still until you press Let it snow."
     }
   },
   "error": {

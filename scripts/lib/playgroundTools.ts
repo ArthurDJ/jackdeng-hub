@@ -105,4 +105,19 @@ export const PLAYGROUND_TOOLS: PlaygroundTool[] = [
       description: '看看一张 JPEG 或 PNG 除了画面还带着什么（相机型号、GPS 位置、AI 出图时写进去的提示词），再下载一份去掉这些的副本。文件不会离开你的浏览器。',
     },
   },
+  // Seasonal. To take it down after the holidays, set the record's status to
+  // offline in /admin; don't delete it, or add-playground-tools.ts would
+  // create it again as online.
+  {
+    slug: 'snow-globe',
+    icon: '❄️',
+    en: {
+      name: 'Snow Globe',
+      description: 'Limited time, for the holidays. Type a few words and snow settles on them, and on anything you draw. Shake the globe and it all flies up again.',
+    },
+    zh: {
+      name: '雪花水晶球',
+      description: '限时上线，过完节就收起来。写几个字，雪会落在字上，也会落在你画的线上。摇一摇，雪又全飞起来。',
+    },
+  },
 ]

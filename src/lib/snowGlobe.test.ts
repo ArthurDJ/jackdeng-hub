@@ -280,6 +280,44 @@ describe('wind', () => {
   it('is a light breeze either way', () => {
     for (let t = 0; t < 600; t += 0.7) expect(Math.abs(wind(t))).toBeLessThan(0.12)
   })
+
+  it('starts from still air', () => {
+    expect(wind(0)).toBe(0)
+  })
+
+  it('sways rather than pushes: over any 20 s it nets out near zero', () => {
+    for (let t0 = 0; t0 < 300; t0 += 3.7) {
+      let drift = 0
+      for (let s = 0; s < 1200; s++) drift += wind(t0 + s / 60)
+      expect(Math.abs(drift), `from ${t0}s`).toBeLessThan(8)
+    }
+  })
+})
+
+describe('the first fall', () => {
+  // The globe as the component builds it: 300×180, 4200 snow, 45% in the air.
+  // With the first wind (a slow 30 s wave) every visit ended with the floor
+  // two to one toward the left glass.
+  it.each([1, 2, 3])('ends with both walls about as deep as the middle (seed %i)', (seed) => {
+    const random = seeded(seed)
+    const w = createWorld(300, 180)
+    scatter(w, 4200, 0.45, random)
+    let clock = 0
+    for (let s = 0; s < 7200 && w.count; s++) {
+      flakeStep(w, wind(clock))
+      settleStep(w, random)
+      clock += 1 / 60
+    }
+    expect(w.count).toBe(0)
+    const height = (x: number) => { let h = 0; for (let y = 0; y < 180; y++) h += at(w, x, y); return h }
+    const mean = (xs: number[]) => xs.reduce((n, x) => n + height(x), 0) / xs.length
+    const left = mean([...Array(10).keys()])
+    const right = mean([...Array(10).keys()].map((k) => 299 - k))
+    const avg = 4200 / 300
+    for (const [a, b] of [[left, right], [left, avg], [right, avg]]) {
+      expect(Math.max(a / b, b / a), `left ${left}, right ${right}, avg ${avg}`).toBeLessThan(1.5)
+    }
+  })
 })
 
 describe('nothing hangs in the air', () => {

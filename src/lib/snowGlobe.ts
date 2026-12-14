@@ -133,7 +133,10 @@ export function flakeStep(w: World, wind: number): void {
     const size = w.fs[i]
     w.fp[i] += 0.025 + 0.02 * size
     const wobble = Math.sin(w.fp[i]) * 0.1
-    w.fvx[i] += (wind + wobble - w.fvx[i]) * DRAG
+    // The air by the glass barely moves, so the wind cannot hold flakes
+    // against a wall and stack them into a spike there.
+    const shelter = Math.min(1, Math.min(w.fx[i], cols - w.fx[i]) / 15)
+    w.fvx[i] += (wind * shelter + wobble - w.fvx[i]) * DRAG
     w.fvy[i] += (terminal(size) - w.fvy[i]) * DRAG
 
     let x = w.fx[i]
@@ -426,12 +429,20 @@ export function setText(w: World, mask: Uint8Array, random: Random): void {
 }
 
 /**
- * A slow, uneven breeze, in cells per step, for time `t` in seconds. The slow
- * wave starts from a phase that makes it even out over the first fall, or the
- * first snow all drifts into one side of the globe.
+ * An uneven breeze, in cells per step, for time `t` in seconds: it sways the
+ * flakes a few cells each way and never pushes them anywhere. A fall takes
+ * about 20 s, so a wave slower than that is a steady push for the whole of
+ * it and piles the snow against one wall; the first version (a 30 s wave)
+ * left the floor two to one toward the left glass on every visit, and after
+ * every shake toward whichever side the wave was on. These waves turn round
+ * every few seconds, so a flake drifts at most about five cells off its line.
+ * The breeze also rises from still air over the first WIND_RAMP seconds,
+ * while the first fall lands most of the snow.
  */
+export const WIND_RAMP = 20
 export function wind(t: number): number {
-  return 0.06 * Math.sin(t * 0.21 - 2.1) + 0.035 * Math.sin(t * 0.57 + 1.3)
+  const ramp = Math.min(1, Math.max(0, t) / WIND_RAMP)
+  return ramp * (0.05 * Math.sin(t * 0.7) + 0.025 * Math.sin(t * 1.9 + 1.3))
 }
 
 export interface Vec3 { x: number; y: number; z: number }

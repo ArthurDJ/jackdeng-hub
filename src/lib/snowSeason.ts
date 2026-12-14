@@ -45,28 +45,37 @@ export function parseSnowOverride(search: string): boolean | null {
   return v === '1' ? true : v === '0' ? false : null
 }
 
+export const SNOW_STORAGE_PREFIX = 'jd-snow-off-'
+
 /** localStorage key holding "1" while the visitor has it switched off this season. */
 export function snowStorageKey(seasonYear: number): string {
-  return `jd-snow-off-${seasonYear}`
+  return `${SNOW_STORAGE_PREFIX}${seasonYear}`
 }
 
 /**
- * What a page should do, from everything the browser knows after mount.
- * `available` decides whether the navbar toggle exists at all; `enabled` is
- * the visitor's choice. Reduced motion removes both: no snow, and no button
- * for something that would not run.
+ * What a page should do, from everything the browser knows.
+ *
+ * - `available` decides whether the navbar toggle exists at all. Reduced
+ *   motion removes it: no snow, and no button for something that would not run.
+ * - `enabled` is the visitor's choice, on by default.
+ * - `persist` says where that choice lives. In the season it is stored per
+ *   season year. When only `?snow=1` makes it available (outside the season)
+ *   it stays in memory (`sessionOff`): a tester who switches it off on
+ *   13 December must not switch off the real season a week later, which reads
+ *   the same key.
  */
 export function resolveSnow(input: {
   now: Date
   search: string
   reducedMotion: boolean
   storedOff: (key: string) => boolean
-}): { available: boolean; enabled: boolean; seasonYear: number } {
+  sessionOff?: boolean
+}): { available: boolean; enabled: boolean; persist: boolean; seasonYear: number } {
   const seasonYear = snowSeasonYear(input.now)
-  const override = parseSnowOverride(input.search)
-  const available = !input.reducedMotion && (override ?? isSnowSeason(input.now))
-  const enabled = available && !input.storedOff(snowStorageKey(seasonYear))
-  return { available, enabled, seasonYear }
+  const inSeason = isSnowSeason(input.now)
+  const available = !input.reducedMotion && (parseSnowOverride(input.search) ?? inSeason)
+  const off = inSeason ? input.storedOff(snowStorageKey(seasonYear)) : (input.sessionOff ?? false)
+  return { available, enabled: available && !off, persist: inSeason, seasonYear }
 }
 
 /**

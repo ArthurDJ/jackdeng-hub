@@ -88,10 +88,10 @@ export function Navbar() {
             <li key={href}>
               <Link
                 href={href}
+                className="ds-nav-link"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  padding: '5px 10px',
                   borderRadius: 6,
                   fontSize: 14,
                   fontWeight: 510,

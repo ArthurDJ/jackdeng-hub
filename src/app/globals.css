@@ -740,10 +740,8 @@
      Same box as the phone theme button: 30×30, 6px radius, tertiary icon.
      Positioned out of flow just left of the navbar's right-hand group, so
      appearing after mount moves nothing else in the bar (no layout shift).
-     From 640px (where the centre links appear) to about 860px the bar has no
-     room for it (at 640 it already overflows by ~15px): the button would sit
-     on top of the last link. It is hidden in that band, with some margin; the
-     snow itself still runs there. Measured in en, the longer locale. */
+     It needs ~42px free there (4px offset, 30px button, 8px clear of the
+     last link); the compact navbar band below makes that room from 640px. */
   .ds-snow-toggle {
     position: absolute;
     top: 50%;
@@ -769,8 +767,27 @@
   .ds-snow-toggle[aria-pressed='false'] svg { opacity: 0.55; }
   .ds-snow-toggle:hover { background: var(--bg-hover); color: var(--text-primary); }
   .ds-snow-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+  /* ── Navbar centre links (Navbar.tsx) ── */
+  .ds-nav-link { padding: 5px 10px; }
+
+  /* ── Compact navbar, 640–895px ──
+     Where the centre links first appear the bar was full: at 640px it
+     overflowed by ~15px, and up to ~860px there was no room for the snow
+     toggle without it covering the last link. In this band the links are
+     tighter and the search button shows its icon only, like the phone one
+     (its aria-label still names the shortcut). Measured with the toggle shown,
+     en (the longer locale) and zh, at 640/700/768/840/895: see #184. */
   @media (min-width: 640px) and (max-width: 895.98px) {
-    .ds-snow-toggle { display: none; }
+    .ds-nav-link { padding: 5px 5px; }
+    .ds-search-btn {
+      padding: 6px;
+      border-color: transparent;
+      background: transparent;
+    }
+    .ds-search-btn:hover { border-color: transparent; background: var(--bg-hover); }
+    .ds-search-btn > span,
+    .ds-search-btn > .ds-kbd { display: none; }
   }
   .ds-kbd {
     padding: 1px 5px;

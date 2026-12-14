@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
-import { resolveSnow } from '@/lib/snowSeason'
+import { SNOW_STORAGE_PREFIX } from '@/lib/snowSeason'
 import { snowStore, useSnow } from '@/store/snowStore'
 
 // The canvas and its animation loop are a separate chunk, fetched only when
@@ -38,10 +38,25 @@ export function SnowHost() {
     const search = window.location.search
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const update = () =>
-      snowStore.set(resolveSnow({ now: new Date(), search, reducedMotion: motion.matches, storedOff }))
+      snowStore.refresh({ now: new Date(), search, reducedMotion: motion.matches, storedOff })
+    // A tab left open across 19→20 December or 1→2 January re-decides when
+    // it is shown again, and so does a page restored from the bfcache.
+    const onVisible = () => { if (!document.hidden) update() }
+    // Switched off or on in another tab: only the season keys matter.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key.startsWith(SNOW_STORAGE_PREFIX)) update()
+    }
     update()
     motion.addEventListener('change', update)
-    return () => motion.removeEventListener('change', update)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('pageshow', update)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      motion.removeEventListener('change', update)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('pageshow', update)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
   useEffect(() => {

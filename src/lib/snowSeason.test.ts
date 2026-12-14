@@ -80,7 +80,7 @@ describe('resolveSnow', () => {
   })
 
   it('is on by default in the season', () => {
-    expect(resolveSnow({ ...base, now: at(2026, 12, 24) })).toEqual({ available: true, enabled: true, seasonYear: 2026 })
+    expect(resolveSnow({ ...base, now: at(2026, 12, 24) })).toEqual({ available: true, enabled: true, persist: true, seasonYear: 2026 })
   })
 
   it('stays off for the season once switched off, keyed by the season year', () => {
@@ -97,9 +97,22 @@ describe('resolveSnow', () => {
     expect(resolveSnow({ ...base, search: '?snow=0', now: at(2026, 12, 25) })).toMatchObject({ available: false, enabled: false })
   })
 
-  it('keeps the visitor\'s choice under ?snow=1', () => {
+  it('keeps the stored choice under ?snow=1 in the season', () => {
     const storedOff = (k: string) => k === 'jd-snow-off-2026'
-    expect(resolveSnow({ ...base, storedOff, search: '?snow=1', now: at(2026, 12, 13) })).toMatchObject({ available: true, enabled: false })
+    expect(resolveSnow({ ...base, storedOff, search: '?snow=1', now: at(2026, 12, 24) })).toMatchObject({ available: true, enabled: false, persist: true })
+  })
+
+  it('keeps a ?snow=1 choice outside the season in memory, never in storage', () => {
+    const keys: string[] = []
+    const storedOff = (k: string) => { keys.push(k); return true }
+    // 13 December: the 2026 key belongs to the real season a week later.
+    expect(resolveSnow({ ...base, storedOff, search: '?snow=1', now: at(2026, 12, 13) })).toMatchObject({ available: true, enabled: true, persist: false })
+    expect(keys).toEqual([])
+    expect(resolveSnow({ ...base, storedOff, search: '?snow=1', sessionOff: true, now: at(2026, 12, 13) })).toMatchObject({ available: true, enabled: false, persist: false })
+  })
+
+  it('ignores an in-memory choice once the season itself has started', () => {
+    expect(resolveSnow({ ...base, search: '?snow=1', sessionOff: true, now: at(2026, 12, 20) })).toMatchObject({ enabled: true, persist: true })
   })
 
   it('shows nothing with reduced motion, even when forced', () => {

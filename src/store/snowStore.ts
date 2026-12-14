@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { snowStorageKey } from '@/lib/snowSeason'
+import { resolveSnow, snowStorageKey } from '@/lib/snowSeason'
 
 /**
  * Shared state of the seasonal snowfall. The canvas host lives in the locale
@@ -11,15 +11,26 @@ import { snowStorageKey } from '@/lib/snowSeason'
  * Starts unavailable, which is also what the server renders: SnowHost
  * fills it in after mount, from the visitor's local date.
  */
-export type SnowState = { available: boolean; enabled: boolean; seasonYear: number }
+export type SnowState = { available: boolean; enabled: boolean; persist: boolean; seasonYear: number }
 
-const OFF: SnowState = { available: false, enabled: false, seasonYear: 0 }
+/** What SnowHost reads from the browser; the store adds the in-memory choice. */
+export type SnowEnv = { now: Date; search: string; reducedMotion: boolean; storedOff: (key: string) => boolean }
+
+const OFF: SnowState = { available: false, enabled: false, persist: false, seasonYear: 0 }
 
 let state: SnowState = OFF
+// The choice made while only ?snow=1 makes it available (outside the
+// season). Kept for this page's life, never stored: see resolveSnow.
+let sessionOff = false
 const listeners = new Set<() => void>()
 
 function set(next: SnowState) {
-  if (next.available === state.available && next.enabled === state.enabled && next.seasonYear === state.seasonYear) return
+  if (
+    next.available === state.available &&
+    next.enabled === state.enabled &&
+    next.persist === state.persist &&
+    next.seasonYear === state.seasonYear
+  ) return
   state = next
   listeners.forEach((l) => l())
 }
@@ -31,16 +42,27 @@ export const snowStore = {
   },
   getSnapshot: () => state,
   getServerSnapshot: () => OFF,
-  set,
-  /** The navbar toggle. Off is remembered for the rest of this season only. */
+  /** Re-decide from the browser's current date, query, preferences and storage. */
+  refresh(env: SnowEnv) {
+    set(resolveSnow({ ...env, sessionOff }))
+  },
+  /**
+   * The navbar toggle. In the season, off is stored for the rest of that
+   * season only; under ?snow=1 outside it, the choice stays in memory.
+   */
   setEnabled(enabled: boolean) {
     if (!state.available) return
-    try {
-      const key = snowStorageKey(state.seasonYear)
-      if (enabled) localStorage.removeItem(key)
-      else localStorage.setItem(key, '1')
-    } catch {
-      // Storage blocked (private mode, quota): the choice lasts for this page.
+    if (state.persist) {
+      try {
+        const key = snowStorageKey(state.seasonYear)
+        if (enabled) localStorage.removeItem(key)
+        else localStorage.setItem(key, '1')
+      } catch {
+        // Storage blocked (private mode, quota): the choice holds until the
+        // next refresh (the tab shown again) re-reads storage.
+      }
+    } else {
+      sessionOff = !enabled
     }
     set({ ...state, enabled })
   },

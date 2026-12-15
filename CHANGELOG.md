@@ -35,6 +35,15 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 **本 PR 没有写库。** 只读预演见 PR 描述；写入（草稿）、题图和发布等维护者确认。
 
+### Changed — 四个密钥已只给 Production；第 12 篇不写删掉的是什么文件（#189）
+
+- 所有者 2026-12-13 在 Vercel 上把 `DATABASE_URI`、`PAYLOAD_SECRET`、`BLOB_READ_WRITE_TOKEN`（经 Blob store 的连接设置）、`CRON_SECRET`
+  改成只给 Production，重新部署了生产并核对过。CLAUDE.md「CI 与部署」原来写「目前还没限定……在那之前上面两层一层都不能撤」，
+  改为：这四个变量从 2026-12-13 起只给 Production，保持这样；Preview 构建仍由 `ignoreCommand` 和项目设置两层拦着。
+  顺带写明 `CRON_SECRET` 已没有代码读取（`git grep` 只在文档里找到它，#83 删了 callback）。
+- `src/payload.config.ts` 里 schema 推送那段注释的 `.env.local` 改成 `.env`，同 #188。只改注释。
+- 第 12 篇正文不再说删掉的是简历 PDF，改成「几个不想留在公开历史里的文件」。正文在 `DRAFTS_DIR`，不进仓库。
+
 ## [1.53.2] — 2026-12-13
 
 ### Security — CLAUDE.md 改正两处：Preview 环境有生产密钥；本地环境文件是 `.env`（#188）

@@ -10,6 +10,40 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.54.0] — 2026-12-13
+
+### Added — 三篇新文章进发文脚本：强推历史后的 Preview 构建、Supabase 的 RLS 提示、学历那一行（#189）
+
+`scripts/publish-drafts.ts` 的 POSTS 加三条，正文在 `$DRAFTS_DIR/1{2,3,4}-*-{en,zh}.md`，不进仓库。中英两稿分别写，
+中文过了 humanizer-chinese，英文过了 humanizer。数字、日期和提交号都对照过 CHANGELOG、代码和 git 记录。
+
+- `history-rewrite-preview-builds`《改写 git 历史以后，Vercel 拿 9 月的分支连着生产库构建了一遍》：2026-12-14 03:19 UTC 改写历史、
+  强推所有分支后，`feat/revalidate-on-change`（`c3b3aa6`）和 `fix/hide-empty-taxonomy`（`bb6e3b0`）的 `vercel.json` 早于 #80、
+  没有 `ignoreCommand`，按 Preview 构建，连上生产库，在 #86 删掉的 `tools.tool_type` 上失败，没有写入。当晚的修法都在仓库外面：
+  Ignored Build Step 设为「Only build production」（提交里没写 `ignoreCommand` 时的默认值，按 Vercel 文档 `vercel.json` 优先）、
+  四个变量限 Production、重新部署并核对，以及 #188 的 CLAUDE.md 规则。分类 `full-stack`，标签 `security`、`vercel`。
+- `rls-enabled-no-policy`《Supabase 报了 21 条「RLS Enabled No Policy」，我一条都没改》：Security Advisor 0 error、0 warning、
+  21 条 INFO。站不走 Data API，Payload 以表的所有者 `postgres`（带 `BYPASSRLS`）经连接池连接；#82 关掉 `anon` / `authenticated`、
+  开 RLS 不加策略是故意的，#161 在 CI 里查。21 = #82 时的 22 张表减去 #86 删掉的 `tool_runs`。什么时候才需要写策略。
+  分类 `full-stack`，标签 `security`、`postgresql`、`payload-cms`。
+- `getting-the-education-line-right`《把学历那一行写准，再让简历留在一页上》：#186 去掉「(UK)」、两校并列，`alumniOf` 改用
+  `institutions`（原来去括号的办法会造出一个不存在的校名），简历上下边距 0.45in → 0.42in 保住一页（Mac 上的 Helvetica Neue
+  未验证），三份 PDF、375px 下的样子；站上、简历和各资料页写法要一致。分类 `full-stack`，标签 `nextjs`、`typescript`。
+- 标签都是库里已有的（`vercel` 也已存在，预演显示 exists），`NEW_TAGS` 不用加。英文标题都在 60 字符以内，理由同 #167。
+- 三篇都还没选题图：POSTS 条目不写 `hero`，脚本照原样建成没有封面的草稿；题图定了再补字段，用 `--cover-only` 挂上。
+- 指向纵深防御那篇的链接写成按语言的绝对地址，理由同 #143。
+
+**本 PR 没有写库。** 只读预演见 PR 描述；写入（草稿）、题图和发布等维护者确认。
+
+### Changed — 四个密钥已只给 Production；第 12 篇不写删掉的是什么文件（#189）
+
+- 所有者 2026-12-13 在 Vercel 上把 `DATABASE_URI`、`PAYLOAD_SECRET`、`BLOB_READ_WRITE_TOKEN`（经 Blob store 的连接设置）、`CRON_SECRET`
+  改成只给 Production，重新部署了生产并核对过。CLAUDE.md「CI 与部署」原来写「目前还没限定……在那之前上面两层一层都不能撤」，
+  改为：这四个变量从 2026-12-13 起只给 Production，保持这样；Preview 构建仍由 `ignoreCommand` 和项目设置两层拦着。
+  顺带写明 `CRON_SECRET` 已没有代码读取（`git grep` 只在文档里找到它，#83 删了 callback）。
+- `src/payload.config.ts` 里 schema 推送那段注释的 `.env.local` 改成 `.env`，同 #188。只改注释。
+- 第 12 篇正文不再说删掉的是简历 PDF，改成「几个不想留在公开历史里的文件」。正文在 `DRAFTS_DIR`，不进仓库。
+
 ## [1.53.2] — 2026-12-13
 
 ### Security — CLAUDE.md 改正两处：Preview 环境有生产密钥；本地环境文件是 `.env`（#188）

@@ -108,7 +108,7 @@ export const config = buildConfig({
     },
     // Schema changes go through migrations only. Payload's default is to push
     // the collection schema straight into the database whenever it starts
-    // outside production — and .env.local points at the production database,
+    // outside production — and .env points at the production database,
     // so every `npm run dev` or tsx script was a live DDL run against prod.
     // That is how prod drifted from the migrations (enum columns the
     // migrations create as varchar, a dropped index, an extra NOT NULL).

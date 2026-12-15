@@ -61,8 +61,9 @@
 - 没有 Preview 部署，PR 的构建验证靠 CI。Preview 构建拦在两层：`vercel.json` 的 `ignoreCommand`
   （`scripts/vercel-ignore-build.sh`，#80，只对带着它的提交有效），和 Vercel 项目设置的
   Ignored Build Step =「Only build production」（2026-12-13）。后者不要改回去。
-- `DATABASE_URI`、`PAYLOAD_SECRET`、`BLOB_READ_WRITE_TOKEN`、`CRON_SECRET` 应该只给 Production。
-  目前还没限定（要所有者在 Vercel 上操作），在那之前上面两层一层都不能撤。经过见 CHANGELOG 1.53.2。
+- `DATABASE_URI`、`PAYLOAD_SECRET`、`BLOB_READ_WRITE_TOKEN`（经 Blob store 的连接设置）、`CRON_SECRET` 从 2026-12-13 起只给
+  Production，保持这样，不要再设成 All Environments 或 Preview（`CRON_SECRET` 已经没有代码读取，#83 删了用它的 callback）。
+  Preview 构建仍由上面两层拦着。经过见 CHANGELOG 1.53.2、1.54.0。
 - 改写历史、强推所有分支之前，要预期 Vercel 和 CI 把每个分支都当成新推送。
 - `next dev` 不做静态渲染，请求期的错误在 dev 里看不到（#26）。改了渲染路径，用
   `next build && next start` 验证。

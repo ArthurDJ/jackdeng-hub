@@ -303,14 +303,15 @@ const POSTS = [
     category: 'backend',
     tags: ['ai'],
   },
-  // 12–14: no cover chosen yet (the candidates are waiting on the owner), so
-  // `hero` is left out and the post goes in without one; add the hero fields
-  // later and attach it with --cover-only.
   {
     md: '12-history-rewrite-en.md',
     mdZh: '12-history-rewrite-zh.md',
     titleZh: '改写 git 历史以后，Vercel 拿 9 月的分支连着生产库构建了一遍',
     excerptZh: '改写历史、强推所有分支以后，两个比「跳过 Preview」规则还早的 9 月分支按 Preview 构建，连上了生产库。放在仓库里的规则，只管得到带着它的提交。',
+    hero: 'hero-history-rewrite.jpg',
+    heroAlt:
+      'A technical-drawing style track plan: eight sidings branch off a main line, each with a signal except two older red dashed sidings holding boxcars, all ending before a hatched gate marked only build production',
+    heroCredit: 'Illustration drawn for this post',
     slug: 'history-rewrite-preview-builds',
     title: 'A history rewrite got old branches built against production',
     excerpt:
@@ -323,6 +324,10 @@ const POSTS = [
     mdZh: '13-rls-no-policy-zh.md',
     titleZh: 'Supabase 报了 21 条「RLS Enabled No Policy」，我一条都没改',
     excerptZh: 'Security Advisor 列出 21 条 INFO，全是「开了 RLS 没写策略」。这个站不走 Data API，这正是想要的状态。怎么读这份报告。',
+    hero: 'hero-rls-vault.jpg',
+    heroAlt:
+      'A technical-drawing style plan of a vault holding 21 locked compartments, its front door for the Data API barred, while the owner, postgres, enters by a side door',
+    heroCredit: 'Illustration drawn for this post',
     slug: 'rls-enabled-no-policy',
     title: '21 "RLS Enabled No Policy" notices I left alone',
     excerpt:
@@ -335,6 +340,10 @@ const POSTS = [
     mdZh: '14-education-line-zh.md',
     titleZh: '把学历那一行写准，再让简历留在一页上',
     excerptZh: '学历里的「(UK)」让人以为我在英国读的书。改成两校并列以后，结构化数据要列出两所学校，简历也差点变成两页。',
+    hero: 'hero-education-line.jpg',
+    heroAlt:
+      'A technical-drawing style diagram: a block labelled profile.ts feeds About, JSON-LD and a one-page Letter résumé whose education line, wrapped onto two lines, is outlined in red, with the top margin marked 0.42 in',
+    heroCredit: 'Illustration drawn for this post',
     slug: 'getting-the-education-line-right',
     title: 'Fixing my education line, and keeping the résumé to one page',
     excerpt:

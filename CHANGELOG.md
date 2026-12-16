@@ -10,6 +10,25 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.54.1] — 2026-12-15
+
+### Added — 12 月三篇文章的题图（#191）
+
+#189 加进 `publish-drafts.ts` 的三篇当时还没有题图。现在三张都是为这几篇画的示意图（1600×900 JPG），画法和 `hero-one-app` 一样，
+文件放在 `DRAFTS_DIR`，源文件不进仓库。
+
+- `history-rewrite-preview-builds`：`hero-history-rewrite.jpg`，一张轨道平面图：主线上分出八条支线，每条都有信号灯，只有两条红色虚线的旧支线没有，
+  上面停着车厢；所有支线都止于一道写着 only build production 的闸门。
+- `rls-enabled-no-policy`：`hero-rls-vault.jpg`，一座有 21 个上锁隔间的库房，给 Data API 的正门封着，表的所有者 `postgres` 从侧门进。
+- `getting-the-education-line-right`：`hero-education-line.jpg`，`profile.ts` 分别连到 About、JSON-LD 和一页 Letter 简历；简历上折成两行的学历
+  用红框标出，上边距标着 0.42 in。
+- 三条都加了 `hero`、`heroAlt`（英文，描述图上画了什么）、`heroCredit`（`Illustration drawn for this post`，同 `hero-one-app`），
+  删掉「还没选题图」的注释。Media 的 `alt` / `caption` 是不限长的 text 字段。
+- 只读预演：三篇都还没写进库，`--cover-only` 只会报「no such post」；不带它的预演三张都找到了文件、会上传（106 KB、124 KB、103 KB），
+  库里没有同名 media。所以写入时直接 `--only <slug> --apply` 就会连题图一起建，不用再跑 `--cover-only`。
+
+**本 PR 没有写库。**
+
 ## [1.54.0] — 2026-12-13
 
 ### Added — 三篇新文章进发文脚本：强推历史后的 Preview 构建、Supabase 的 RLS 提示、学历那一行（#189）

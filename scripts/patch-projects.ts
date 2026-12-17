@@ -58,6 +58,8 @@ const PATCHES: Patch[] = [
     locales: { en: { madeAt: 'VWD' }, zh: { madeAt: 'VWD' } },
     // Both descriptions rewritten in plainer wording (same facts). The two
     // sentence edits below were applied before; the draft already has them.
+    // 2026-12: the NetSuite purchasing and supply-chain domain (60+ models)
+    // and a link to the post on the SQL Server → Databricks move.
     fromDraft: true,
     replaceInLong: {
       en: [
@@ -88,6 +90,9 @@ const PATCHES: Patch[] = [
     locales: { en: { name: 'DataHub', madeAt: 'VWD' }, zh: { name: 'DataHub 数据中台', madeAt: 'VWD' } },
     // 2026-11: the supplier file exchange and sign-in hardening added; the
     // loopback-only line went, since the app is reachable from the internet.
+    // 2026-12: a Results section from the annual summary; the network
+    // exposure (proxy trust, "opened to the internet", lockout, the runner
+    // on the production machine, SFTP, the alert window) generalised.
     fromDraft: true,
   },
   {
@@ -97,9 +102,14 @@ const PATCHES: Patch[] = [
     // 2026-11: what customers can do, ship-label releases, accounts and test
     // counts. The short description comes from the draft too, which no longer
     // gives a go-live month.
+    // 2026-12: open to customers now, so "not yet open to customers" goes; a
+    // Results section; the Network section (loopback, proxy 404s, the
+    // database-port discussion) dropped, its HTTPS line moved to Accounts.
     fromDraft: true,
   },
   // Created by add-projects.ts; later edits to its text come through here.
+  // 2026-12: open to customers, a Results section, 36 releases in two months
+  // instead of 32 in two weeks.
   { slug: 'order-tracking-portal', fromDraft: true },
 ]
 

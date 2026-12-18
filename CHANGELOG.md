@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.56.0] — 2026-12-17
 
-### Added — 鼠标移动时留下一串小雪花（#PR）
+### Added — 鼠标移动时留下一串小雪花（#193）
 
 飘雪期间（#184 的同一套开关），用鼠标的访客移动指针时，指针后面会掉下几片小雪花，落一小段就淡掉。系统光标不变。
 

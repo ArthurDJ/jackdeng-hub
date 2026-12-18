@@ -3,6 +3,8 @@ import {
   TRAIL,
   addTrailFlakes,
   emitAlong,
+  flakeArms,
+  flakeSegments,
   makeTrailFlake,
   stepTrail,
   trailAlpha,
@@ -114,7 +116,7 @@ describe('trailsFor', () => {
 })
 
 describe('a trail flake', () => {
-  it('is small and short-lived', () => {
+  it('is small, short-lived and turns', () => {
     for (const r of [0, 0.5, 0.999]) {
       const f = makeTrailFlake(0, 0, () => r)
       expect(f.r).toBeGreaterThanOrEqual(TRAIL.rMin)
@@ -122,7 +124,23 @@ describe('a trail flake', () => {
       expect(f.life).toBeGreaterThanOrEqual(TRAIL.lifeMin)
       expect(f.life).toBeLessThanOrEqual(TRAIL.lifeMax)
       expect(f.vy).toBeGreaterThan(0) // falls
+      expect(f.rot).toBeGreaterThanOrEqual(0)
+      expect(f.rot).toBeLessThan(Math.PI / 3)
+      expect(Math.abs(f.spin)).toBeGreaterThanOrEqual(TRAIL.spinMin)
+      expect(Math.abs(f.spin)).toBeLessThanOrEqual(TRAIL.spinMax)
     }
+  })
+
+  it('turns either way', () => {
+    expect(makeTrailFlake(0, 0, () => 0.2).spin).toBeLessThan(0)
+    expect(makeTrailFlake(0, 0, () => 0.8).spin).toBeGreaterThan(0)
+  })
+
+  it('keeps turning at its own speed as it steps', () => {
+    const f = makeTrailFlake(0, 0, half)
+    const before = f.rot
+    stepTrail([f], 0.5)
+    expect(f.rot).toBeCloseTo(before + f.spin * 0.5)
   })
 
   it('falls, fades in, fades out and is removed at the end of its life', () => {
@@ -146,5 +164,48 @@ describe('a trail flake', () => {
     const list = [old, young]
     stepTrail(list, 0.02)
     expect(list).toEqual([young])
+  })
+})
+
+describe('flake geometry', () => {
+  const dist = (ax: number, ay: number, bx: number, by: number) => Math.hypot(bx - ax, by - ay)
+
+  it('puts six arm tips r from the centre, 60° apart, starting at the rotation', () => {
+    const rot = 0.3
+    const tips = flakeArms(10, 20, 4, rot)
+    expect(tips).toHaveLength(6)
+    tips.forEach((t, k) => {
+      expect(dist(10, 20, t.x, t.y)).toBeCloseTo(4)
+      expect(Math.atan2(t.y - 20, t.x - 10)).toBeCloseTo(Math.atan2(Math.sin(rot + (k * Math.PI) / 3), Math.cos(rot + (k * Math.PI) / 3)))
+    })
+  })
+
+  it('with no rotation, the first arm points right and the fourth left', () => {
+    const tips = flakeArms(0, 0, 5, 0)
+    expect(tips[0].x).toBeCloseTo(5)
+    expect(tips[0].y).toBeCloseTo(0)
+    expect(tips[3].x).toBeCloseTo(-5)
+    expect(tips[3].y).toBeCloseTo(0)
+  })
+
+  it('draws a flake as three strokes through the centre, one per pair of opposite arms', () => {
+    for (const r of [TRAIL.rMin, TRAIL.rMax]) {
+      const segs = flakeSegments(10, 10, r, 0.2)
+      expect(segs).toHaveLength(3)
+      for (const [x1, y1, x2, y2] of segs) {
+        expect(dist(x1, y1, x2, y2)).toBeCloseTo(2 * r)
+        expect((x1 + x2) / 2).toBeCloseTo(10)
+        expect((y1 + y2) / 2).toBeCloseTo(10)
+      }
+    }
+  })
+
+  it('is the same shape a sixth of a turn later', () => {
+    const key = (segs: number[][]) => segs.map((s) => s.map((v) => v.toFixed(6)).join(',')).sort()
+    const norm = (segs: number[][]) =>
+      key(segs.map(([a, b, c, d]) => (a < c || (a === c && b < d) ? [a, b, c, d] : [c, d, a, b])))
+    expect(norm(flakeSegments(0, 0, 3, 0.4).map((s) => [...s]))).toEqual(
+      norm(flakeSegments(0, 0, 3, 0.4 + Math.PI / 3).map((s) => [...s])),
+    )
   })
 })

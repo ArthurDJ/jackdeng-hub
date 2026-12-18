@@ -82,7 +82,8 @@
       "completed": "Completed",
       "onHold": "On Hold"
     },
-    "viewProject": "View project"
+    "viewProject": "View project",
+    "openSource": "Source on GitHub"
   },
   "blog": {
     "shareOnTwitter": "Share on Twitter",
@@ -128,6 +129,7 @@
     "copyLink": "Copy link",
     "copied": "Copied!",
     "relatedPosts": "Related Posts",
+    "relatedProjects": "{count, plural, one {Related Project} other {Related Projects}}",
     "tableOfContents": "On This Page",
     "categoryEyebrow": "Category",
     "categoryMetaTitle": "{name} — Blog",
@@ -203,6 +205,7 @@
     "viewOnGitHub": "GitHub →",
     "techStack": "Tech Stack",
     "relatedProjects": "Other Projects",
+    "relatedPosts": "Related Posts",
     "noProjects": "No projects found.",
     "viewDetails": "View details",
     "archiveTitle": "Project archive",

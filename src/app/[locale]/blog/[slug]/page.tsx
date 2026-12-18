@@ -12,6 +12,9 @@ import { CategoryBadge } from '@/components/CategoryBadge'
 import { LexicalRenderer } from '@/components/LexicalRenderer'
 import { Sidebar } from '@/components/Sidebar'
 import { BlogCard } from '@/components/BlogCard'
+import { ProjectMiniCard } from '@/components/ProjectMiniCard'
+import { projectsForPost } from '@/lib/projectPosts'
+import { badgeLabels } from '@/lib/projectBadge'
 import { readingTime } from '@/lib/readingTime'
 import { formatDate } from '@/lib/formatDate'
 import { buildSidebarData } from '@/lib/sidebarData'
@@ -152,6 +155,22 @@ export default async function BlogDetailPage({ params }: Props) {
     depth: 1,
     locale: asLocale(locale),
   }), `related posts for blog/${slug} (${locale})`)
+
+  // ── Related projects ───────────────────────────────────────────────────────
+  // The projects this post is about (src/lib/projectPosts.ts). Optional too.
+  const projectSlugs = projectsForPost(slug)
+  const { docs: relatedProjects } = projectSlugs.length
+    ? await orEmpty(payload.find({
+        collection: 'projects',
+        where: { slug: { in: projectSlugs } },
+        depth: 0,
+        limit: projectSlugs.length,
+        locale: asLocale(locale),
+      }), `related projects for blog/${slug} (${locale})`)
+    : { docs: [] }
+  const projectLabels = relatedProjects.length
+    ? badgeLabels(await getTranslations({ locale, namespace: 'home' }))
+    : null
 
   // ── JSON-LD structured data ──────────────────────────────────────────────
   const canonicalUrl = `${BASE}/${locale}/blog/${slug}`
@@ -371,6 +390,20 @@ export default async function BlogDetailPage({ params }: Props) {
                 {t('backToAll')}
               </Link>
             </div>
+
+            {/* Related projects: what this post is about. */}
+            {relatedProjects.length > 0 && projectLabels && (
+              <div style={{ marginTop: 64, paddingTop: 48, borderTop: '1px solid var(--border-subtle)' }}>
+                <h2 style={{ fontSize: 13, fontWeight: 510, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: 24 }}>
+                  {t('relatedProjects', { count: relatedProjects.length })}
+                </h2>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+                  {relatedProjects.filter((p) => p.slug).map((project) => (
+                    <ProjectMiniCard key={project.id} project={project} labels={projectLabels} />
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Related Posts */}
             {relatedDocs.length > 0 && (

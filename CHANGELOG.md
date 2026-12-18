@@ -10,6 +10,34 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.57.0] — 2026-12-17
+
+### Added — 项目和文章互相链接（#194）
+
+项目页下面列出写这个项目的文章，文章页下面列出它讲的项目。
+
+- 对应关系放在 `src/lib/projectPosts.ts`，一张「项目 slug → 文章 slug」的表，不加关系字段，所以不需要迁移。目前四组：
+  rental-search → 租房那篇；flight-trip-planning → 两篇机票；jackdeng-hub → one-app-one-deploy、the-redirect-i-explained-away、
+  each-layer-assumes-the-last-failed；enterprise-manufacturing-analytics → from-sql-server-to-databricks。七篇都已核对中英文都已发布。
+- 项目页在「其他项目」上面加「相关文章 / Related Posts」，用博客的 `BlogCard`；文章页在「相关文章」上面加「相关项目 / Related Project(s)」，
+  用项目页「其他项目」的小卡片（抽成 `ProjectMiniCard`，两处共用）。两个查询都包 `orEmpty`、带 `locale`，查不到就不出标题。
+- 文章只按 `status: published` 查：表里写了草稿的 slug 也不会显示，标题不会泄露。发布任何文章都会让整站缓存失效（`src/lib/revalidate.ts`），
+  所以文章一发布就会出现在项目页上。
+- 测试：slug 格式、每组不重复、双向查找、未配对的 slug 返回空。
+
+### Changed — 首页精选项目工作和个人混排
+
+- 精选由项目的 `isPinned` 决定（首页最多 4 个）。`scripts/patch-projects.ts` 里订单查询门户改为 `isPinned: false`（仍在 /projects），
+  jackdeng-hub 改为 `isPinned: true`。预演只有订单查询门户一项变化（jackdeng-hub 库里已经是 true）；未写库，合并后由所有者决定是否 `--apply`。
+- 首页项目卡片有 GitHub 链接时，在「查看项目」旁加一行「源码在 GitHub 上」。是文字不是链接：整张卡片是一个链接，里面再嵌链接键盘到不了，
+  GitHub 按钮在项目详情页。
+
+### Fixed — 首页项目卡片撑出栏宽
+
+- 数据分析平台卡片的小示意图比一栏宽，卡片跟着变宽，压到旁边那张下面（桌面两栏时）。网格项和卡片加 `min-width: 0`，示意图在卡片里截断。
+
+---
+
 ## [1.56.0] — 2026-12-17
 
 ### Added — 鼠标移动时留下一串小雪花（#193）

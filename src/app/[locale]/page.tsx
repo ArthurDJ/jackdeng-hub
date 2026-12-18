@@ -327,7 +327,10 @@ export default async function HomePage({ params }: Props) {
           {projects.length > 0 ? (
             <div className={`${PAIR_GRID} ds-dim-group`}>
               {projects.map((project, i) => (
-                <div key={project.id} className={`ds-reveal ds-dim-item flex ${pairSpan(i, projects.length)}`}>
+                // min-w-0: a grid item is at least as wide as its content, and the
+                // analytics card's miniature diagram is wider than a column, so
+                // the card ran past its column and under its neighbour.
+                <div key={project.id} className={`ds-reveal ds-dim-item flex min-w-0 ${pairSpan(i, projects.length)}`}>
                   <HomeProjectCard project={project} />
                 </div>
               ))}

@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.57.1] — 2026-12-17
 
-### Changed — 鼠标拖尾的雪花改成六角形（#PR）
+### Changed — 鼠标拖尾的雪花改成六角形（#195）
 
 #193 的拖尾雪花原来是圆点，现在画成六个角的小雪花，落下时慢慢转。背景飘雪还是圆点，没动。
 

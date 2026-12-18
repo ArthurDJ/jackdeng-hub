@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { snowFlakeCount } from '@/lib/snowSeason'
+import { addTrailFlakes, emitAlong, stepTrail, trailAlpha, trailSwayX, type Emitter, type TrailFlake } from '@/lib/snowTrail'
 
 /**
  * The snowfall itself, loaded lazily by SnowHost. One fixed canvas over the
@@ -11,6 +12,10 @@ import { snowFlakeCount } from '@/lib/snowSeason'
  * sticky navbar (50), the skip link (100), the command palette (200), the
  * reading progress bar and sonner's toasts. Flakes pass behind the navbar's
  * frosted glass, which keeps the bar's text clear.
+ *
+ * With a real mouse it also leaves a short trail: a few tiny flakes drop
+ * from the pointer as it moves, fall a little and fade (src/lib/snowTrail.ts).
+ * Same canvas and same loop as the snowfall, so the trail stops with it.
  */
 
 type Flake = { x: number; y: number; r: number; vy: number; sway: number; freq: number; phase: number; a: number }
@@ -56,6 +61,8 @@ export function Snowfall() {
     let last = 0
     let drawn = 0
     let t = 0
+    const trail: TrailFlake[] = []
+    let emitter: Emitter = null
 
     const resize = () => {
       const cw = canvas.clientWidth
@@ -84,6 +91,12 @@ export function Snowfall() {
         ctx.arc(f.x + Math.sin(t * f.freq + f.phase) * f.sway, f.y, f.r, 0, Math.PI * 2)
         ctx.fill()
       }
+      for (const f of trail) {
+        ctx.globalAlpha = p.max * trailAlpha(f)
+        ctx.beginPath()
+        ctx.arc(f.x + trailSwayX(f), f.y, f.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
       ctx.globalAlpha = 1
     }
 
@@ -100,6 +113,7 @@ export function Snowfall() {
         f.x += 4 * dt // the faintest breeze
         if (f.y - f.r > h || f.x - f.sway > w) flakes[i] = makeFlake(w, h, false)
       }
+      stepTrail(trail, dt)
       draw()
     }
 
@@ -120,6 +134,42 @@ export function Snowfall() {
     })
     themeObserver.observe(root, { attributes: true, attributeFilter: ['class'] })
 
+    // The trail: real mice only. Touch and pen never move a pointer without
+    // touching, and a coarse-pointer device would trail flakes under a
+    // finger. Re-checked when the media query changes (a mouse plugged in).
+    // Passive listeners, nothing is prevented, and the canvas still takes
+    // no pointer events.
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const onMove = (e: PointerEvent) => {
+      // Over another canvas (the Playground's snow globe, falling sand, text
+      // vortex) the pointer is drawing or dragging something with its own
+      // particles; flakes on top would muddle it. Pointer capture keeps the
+      // target on that canvas for a whole drag.
+      if (e.pointerType !== 'mouse' || e.target instanceof HTMLCanvasElement) {
+        emitter = null
+        return
+      }
+      const next = emitAlong(emitter, e.clientX, e.clientY)
+      emitter = next.em
+      if (next.points.length) addTrailFlakes(trail, next.points)
+    }
+    // Leaving the window: start afresh on the way back in, rather than
+    // drawing flakes along the jump from where it left to where it returns.
+    const onOut = (e: PointerEvent) => { if (!e.relatedTarget) emitter = null }
+    const listenPointer = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerout', onOut)
+      emitter = null
+      if (finePointer.matches) {
+        window.addEventListener('pointermove', onMove, { passive: true })
+        window.addEventListener('pointerout', onOut, { passive: true })
+      } else {
+        trail.length = 0
+      }
+    }
+    listenPointer()
+    finePointer.addEventListener('change', listenPointer)
+
     resize()
     draw()
     start()
@@ -131,6 +181,9 @@ export function Snowfall() {
     return () => {
       stop()
       themeObserver.disconnect()
+      finePointer.removeEventListener('change', listenPointer)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerout', onOut)
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', onVisibility)
     }

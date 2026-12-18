@@ -1,0 +1,113 @@
+/**
+ * The snowflake trail behind the mouse, drawn on the seasonal snowfall's
+ * canvas (src/components/Snowfall.tsx). Pure: the spawning by distance, the
+ * cap, and each flake's life and fade, so they can be tested. The component
+ * feeds it pointer positions and frame times.
+ *
+ * Flakes come only from movement: an emitter carries the distance travelled
+ * since the last flake and drops one every `spacing` px along the path, so a
+ * still pointer emits nothing and a slow drag emits as much per px as a fast
+ * flick (up to `maxPerMove` per event, so a jump does not paint a line).
+ */
+
+export const TRAIL = {
+  /** px of pointer travel per flake. */
+  spacing: 24,
+  /** Live trail flakes at most; the oldest go first. */
+  cap: 24,
+  /** Flakes per pointermove event at most. */
+  maxPerMove: 3,
+  /** Seconds a flake lives. */
+  lifeMin: 0.8,
+  lifeMax: 1.4,
+  /** Radius in CSS px: a little smaller than the snowfall's 0.8–2.4. */
+  rMin: 0.7,
+  rMax: 1.8,
+  /** Seconds to fade in, so a flake does not pop at the cursor tip. */
+  fadeIn: 0.08,
+} as const
+
+export type TrailFlake = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  r: number
+  age: number
+  life: number
+  sway: number
+  freq: number
+  phase: number
+}
+
+/** Where the pointer was last seen and how far it has gone since the last flake. */
+export type Emitter = { x: number; y: number; carry: number } | null
+
+type Rand = () => number
+
+/**
+ * The pointer moved to (x, y). Returns the emitter's next state and the
+ * points along the segment where flakes should appear. The first position
+ * after a reset only arms the emitter.
+ */
+export function emitAlong(em: Emitter, x: number, y: number): { em: Emitter; points: { x: number; y: number }[] } {
+  if (!em) return { em: { x, y, carry: 0 }, points: [] }
+  const dx = x - em.x
+  const dy = y - em.y
+  const d = Math.hypot(dx, dy)
+  if (d === 0) return { em, points: [] }
+  const total = em.carry + d
+  const due = Math.floor(total / TRAIL.spacing)
+  const points: { x: number; y: number }[] = []
+  // The k-th flake falls due this far along the segment.
+  for (let k = 0; k < Math.min(due, TRAIL.maxPerMove); k++) {
+    const at = (k + 1) * TRAIL.spacing - em.carry
+    points.push({ x: em.x + (dx * at) / d, y: em.y + (dy * at) / d })
+  }
+  return { em: { x, y, carry: total - due * TRAIL.spacing }, points }
+}
+
+export function makeTrailFlake(x: number, y: number, rand: Rand = Math.random): TrailFlake {
+  return {
+    x: x + (rand() - 0.5) * 8,
+    y: y + (rand() - 0.5) * 8,
+    vx: (rand() - 0.5) * 16,
+    vy: 18 + rand() * 16, // px per second, down
+    r: TRAIL.rMin + rand() * (TRAIL.rMax - TRAIL.rMin),
+    age: 0,
+    life: TRAIL.lifeMin + rand() * (TRAIL.lifeMax - TRAIL.lifeMin),
+    sway: 2 + rand() * 4,
+    freq: 2 + rand() * 3,
+    phase: rand() * Math.PI * 2,
+  }
+}
+
+/** Adds flakes at `points`, dropping the oldest beyond the cap. Mutates `list`. */
+export function addTrailFlakes(list: TrailFlake[], points: { x: number; y: number }[], rand: Rand = Math.random): void {
+  for (const p of points) list.push(makeTrailFlake(p.x, p.y, rand))
+  if (list.length > TRAIL.cap) list.splice(0, list.length - TRAIL.cap)
+}
+
+/** Advances every flake by `dt` seconds and removes the ones whose life is over. Mutates `list`. */
+export function stepTrail(list: TrailFlake[], dt: number): void {
+  let n = 0
+  for (const f of list) {
+    f.age += dt
+    if (f.age >= f.life) continue
+    f.x += f.vx * dt
+    f.y += f.vy * dt
+    list[n++] = f
+  }
+  list.length = n
+}
+
+/** 0–1: a quick fade in, then a linear fade out to nothing at the end of its life. */
+export function trailAlpha(f: TrailFlake): number {
+  if (f.age >= f.life) return 0
+  return Math.min(1, f.age / TRAIL.fadeIn) * (1 - f.age / f.life)
+}
+
+/** Horizontal sway around the flake's drift, in px. */
+export function trailSwayX(f: TrailFlake): number {
+  return Math.sin(f.age * f.freq + f.phase) * f.sway
+}

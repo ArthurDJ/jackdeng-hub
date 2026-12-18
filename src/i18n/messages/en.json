@@ -63,7 +63,7 @@
   "home": {
     "title": "Full-Stack Engineer · Backend & Data",
     "location": "Based in California",
-    "intro": "Most of my work is on the backend and data side: pipelines, integrations, and the internal tools people run their day on. At Value Windows & Doors I built three internal .NET apps that run on the company's ERP. I also helped design its Databricks + dbt data platform and built part of it.",
+    "intro": "Most of my work is on the backend and data side: pipelines, integrations, and the internal tools people run their day on. At Value Windows & Doors I built three .NET apps on the company's ERP, two of them now open to customers. I also helped design its Databricks + dbt data platform and built part of it.",
     "sectionNav": "On this page",
     "aboutHeading": "About",
     "ctaResume": "Resume (PDF)",
@@ -144,7 +144,7 @@
     "subtitle": "Full-Stack Engineer · Backend & Data",
     "metaDescription": "Jack Deng's experience, skills, education and contact links. He works on backend and data, currently at Value Windows & Doors.",
     "bio1": "Most of my work is on the backend and data side: pipelines, integrations, and the internal tools people run their day on.",
-    "bio2": "I've been at Value Windows & Doors since January 2024. There I built and run three internal .NET 10 apps on the company ERP: a data hub that replaced three older services, a B2B ordering portal, and a read-only order tracking portal for customers. I also helped design the company's data platform on Databricks + dbt and built part of it; it is layered Bronze→Silver→Gold→Mart and turns raw ERP data into models that the manufacturing, inventory, sales and workforce reports read directly. Besides that, I write data-migration and integration pipelines in C# and Python, and build Power BI dashboards.",
+    "bio2": "I've been at Value Windows & Doors since January 2024. There I built and run three .NET 10 apps on the company ERP: a data hub that replaced three older services and that six departments now work in, a B2B ordering portal, and an order tracking portal; the two portals are open to customers. I also helped design the company's data platform on Databricks + dbt and built part of it; it is layered Bronze→Silver→Gold→Mart and turns raw ERP data into models that the manufacturing, inventory, sales and workforce reports read directly. In 2026 I also moved the company's core documents from its legacy ERP to NetSuite, writing the migration and integration scripts in C# and Python.",
     "bio3": "Before that I interned at APEXUS-TECH, writing Python + MySQL services that ingested financial-market data, and ETL pipelines. During my M.S. in Analytics at Northeastern University I was a tutor for the data warehousing and SQL course (ALY6030).",
     "bio4": "This site is where I work in public. Engineering notes and integration patterns go here, and small experiments go in the Playground.",
     "skillsHeading": "Skills & Stack",
@@ -236,12 +236,10 @@
       "switch": "Outbound writes",
       "switchNote": "Dry-run / live switch",
       "supplier": "Supplier",
-      "supplierNote": "SFTP: orders out, confirmations back"
+      "supplierNote": "Orders out, confirmations back"
     },
     "b2bCustomerPortal": {
       "customer": "Customer",
-      "proxy": "Reverse proxy",
-      "proxyNote": "HTTPS only, admin paths 404",
       "portal": "Portal",
       "app": "Ordering",
       "appNote": "Live stock, quotes, cart",
@@ -269,6 +267,13 @@
       "mart": "Mart",
       "powerbi": "Power BI",
       "powerbiNote": "Reports read the marts"
+    },
+    "erpMigration": {
+      "legacy": "Old ERP",
+      "legacyNote": "Orders, receipts, items",
+      "scripts": "Migration scripts",
+      "scriptsNote": "C# / Python, plus a sync",
+      "erp": "New ERP"
     }
   },
   "tools": {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import en from '../i18n/messages/en.json'
 import zh from '../i18n/messages/zh.json'
-import { PROJECT_DIAGRAMS, cardStages, diagramMessageKeys, diagramNamespace, projectDiagram } from './projectDiagrams'
+import { PROJECT_DIAGRAMS, cardStages, diagramMessageKeys, diagramNamespace, projectDiagram, type DiagramStage } from './projectDiagrams'
 
 // i18n:check only compares the two files with each other; it can't see that a
 // box id here has no text there, which renders as the raw key on the page.
@@ -26,9 +26,14 @@ describe('project diagrams', () => {
   })
 
   it('leaves card: false stages off the card only', () => {
-    const stages = projectDiagram('b2b-customer-portal')!
-    expect(stages.some((s) => 'box' in s && s.box.id === 'proxy')).toBe(true)
-    expect(cardStages(stages).some((s) => 'box' in s && s.box.id === 'proxy')).toBe(false)
+    // No diagram uses `card: false` since the B2B portal's proxy box went
+    // (2026-12), so the rule is checked on stages made up here.
+    const stages: DiagramStage[] = [
+      { box: { id: 'a' } },
+      { box: { id: 'b' }, card: false },
+      { box: { id: 'c' }, self: true },
+    ]
+    expect(cardStages(stages).map((s) => ('box' in s ? s.box.id : s.group))).toEqual(['a', 'c'])
   })
 
   it('reads its text from a camelCase namespace, like every other message key', () => {

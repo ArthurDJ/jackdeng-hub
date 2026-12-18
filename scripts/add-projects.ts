@@ -75,6 +75,17 @@ const PROJECTS: {
     techStack: ['.NET 10', 'ASP.NET Core', 'Dapper', 'EF Core', 'SQL Server', 'Vue 3', 'Reka UI', 'Playwright'],
     isPinned: true,
   },
+  // 2026-12: the move from the legacy ERP to NetSuite, finished in April.
+  // Same rules as the work systems above. SuiteQL and SQL Server confirmed
+  // by the owner (2026-12-17).
+  {
+    slug: 'erp-migration',
+    name: { en: 'ERP Migration to NetSuite', zh: 'ERP 迁移到 NetSuite' },
+    madeAt: { en: 'VWD', zh: 'VWD' },
+    year: '2026',
+    status: 'completed',
+    techStack: ['C#', 'Python', 'NetSuite', 'NetSuite SuiteQL', 'SQL Server'],
+  },
   // Two Claude skills of mine, public on GitHub under the MIT license. Listed
   // after the work projects, which are 0.
   {

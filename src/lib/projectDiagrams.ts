@@ -56,7 +56,6 @@ export const PROJECT_DIAGRAMS: Record<string, DiagramStage[]> = {
   ],
   'b2b-customer-portal': [
     { box: { id: 'customer' } },
-    { box: { id: 'proxy', note: true }, card: false },
     {
       group: 'portal',
       self: true,
@@ -82,6 +81,11 @@ export const PROJECT_DIAGRAMS: Record<string, DiagramStage[]> = {
       boxes: [{ id: 'bronze' }, { id: 'silver' }, { id: 'gold' }, { id: 'mart' }],
     },
     { box: { id: 'powerbi', note: true } },
+  ],
+  'erp-migration': [
+    { box: { id: 'legacy', note: true } },
+    { box: { id: 'scripts', note: true }, self: true },
+    { box: { id: 'erp' } },
   ],
 }
 

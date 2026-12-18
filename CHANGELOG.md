@@ -10,6 +10,44 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.55.0] — 2026-12-16
+
+### Changed — 工作项目页、经历和简历按 2026 年度总结更新（#192）
+
+依据是维护者的 2026 年度工作总结；计划和取舍在仓库外的 `plans/projects-update-2026-12.md`，维护者按默认做法批准。
+
+- 项目文字（库里的 Projects，**本 PR 没有写库**）：data-hub、b2b-customer-portal、order-tracking-portal、
+  enterprise-manufacturing-analytics 四个的草稿在 `$DRAFTS_DIR/projects/`。前三个的草稿本机已经没有了，这次用只读事务从生产库导出，
+  转回 markdown 后再转成 Lexical 与库里逐个比对完全一致，再在上面改，所以加粗、行内代码、链接都原样保留。
+  - 四个项目都加了「成果」一节（EMA 是「采购与供应链」一节）：DataHub 六个部门在用、7 天切换、66 个页面 / 65 个 API 模块、
+    542 个版本 / 606 个 PR / 7,963 个测试；B2B 门户和订单门户都已对客户开放，B2B 上线以来 127 个版本，订单门户头两个月 36 个版本
+    （删掉「头两周 32 个」）；EMA 2026 年起负责 NetSuite 采购和供应链，60 多个 dbt 模型，并链到 from-sql-server-to-databricks 那篇文章。
+  - B2B 门户卡片去掉 "not yet open to customers"。
+  - 按站点审计概括掉生产系统的网络暴露：DataHub 去掉「开放到公网」、只信任一层反向代理、连错锁号、生产机器上的自托管 runner、
+    SFTP 和 30 分钟报警阈值；B2B 门户删掉「网络」一节（只监听回环、代理上 404、讨论过开数据库端口），HTTPS 那条挪到「账号」。
+  - 不写上线月份（同 #151），不写业务量、估算和工时金额；B2B / 订单门户的测试数沿用站上原来的数。
+  - `jackdeng-hub` 的本机草稿比库里旧，同样从库里导出覆盖，预演显示 nothing to change，免得写库时把本站项目页改回旧稿。
+- `scripts/add-projects.ts`：新项目 `erp-migration`（ERP Migration to NetSuite / ERP 迁移到 NetSuite，VWD，2026，completed），
+  技术栈 C#、Python、NetSuite、NetSuite SuiteQL、SQL Server（后两项维护者确认）。
+- `scripts/patch-projects.ts`：四条补丁本来就是 `fromDraft`，只补了说明这次改了什么的注释。
+- 架构示意图：data-hub 供应商那格去掉 "SFTP"；b2b-customer-portal 删掉「反向代理」那格；新增 erp-migration 的三格图
+  （旧 ERP → 迁移脚本 → 新 ERP）。`projectDiagrams.test.ts` 里 `card: false` 的测试原来拿 proxy 举例，改用测试里自造的 stage。
+- 经历（`profile.ts`）：5 条，去掉 Power BI 那条（没有数字）和「每天数万条记录」（没有依据）；加上六个部门、7 天切换、
+  核心单据四个月迁到 NetSuite、60 多个 dbt 模型、组件库三个产品共用、IT 的 AI 插件 25 个 skill。`tech` 加 NetSuite、去掉 Power BI。
+  首页简介和 About 的 bio2 不再说三个都是内部应用。
+- 简历：DataHub 第 2 条去掉 "over SFTP"，订单门户改成头两个月 36 个版本；三份 PDF 重新生成，仍是一页（Windows 上的 Chrome 打印）。
+- Review 后补（同一 PR）：简历 DataHub 第 2 条去掉「30 min」报警阈值，和项目页一致；经历迁移那条中英列的单据对齐（中文去掉「发货」，英文加上会折行、简历变两页）；`erp-migration` 技术栈加上维护者确认的 NetSuite SuiteQL 和 SQL Server。
+- 技能（同一 PR，维护者确认）：站上（About、Person JSON-LD 的 `knowsAbout`、Playground 的技能掉落）用完整列表，分六组：
+  后端（Python、C#、ASP.NET Core、TypeScript、Node.js、SQL、REST APIs）、数据（SQL Server、PostgreSQL、MySQL、EF Core、Databricks、dbt、ETL、Power BI）、
+  Web 前端（React、Vue、Next.js、Tailwind CSS、Payload CMS）、系统集成（NetSuite / SuiteQL、Boomi、EDI / SFTP、Webhooks、OAuth 2.0）、
+  新增的「云」（AWS、Azure、Vercel）、工具链（Linux、PowerShell、Git、GitHub、GitHub Actions、Docker、Playwright）。
+  简历不再读 `SKILLS`，改读 `scripts/lib/resume.ts` 里更短的 `RESUME_SKILLS`（每组 3–5 项，最后一组叫 Cloud & tools），仍是一页。
+  技能掉落加第六种组色（`skillDrop.ts`，加测试确认每组颜色不重复）；胶囊从 27 个变 35 个，375px 下 300px 高的盒子堆出了上沿，
+  盒子高度改成 `clamp(440px, 42vw, 460px)`，手机和桌面都看过，35 个都在盒子里。
+
+**本 PR 没有写库。** 合并部署后，先跑 `scripts/snapshot-projects.ts` 留快照，再对 `patch-projects.ts`、`add-projects.ts` 带 `--apply`，要维护者确认。
+只读预演见 PR 描述。
+
 ## [1.54.1] — 2026-12-15
 
 ### Added — 12 月三篇文章的题图（#191）

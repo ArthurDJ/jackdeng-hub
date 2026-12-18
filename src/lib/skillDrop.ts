@@ -23,8 +23,8 @@ export function spawnPoints(sizes: Size[], boxW: number, random: () => number = 
   })
 }
 
-/** Five colours that read on both panel tokens, one per skill group. */
-export const GROUP_RGB = ['59 130 246', '214 158 74', '110 190 140', '232 121 169', '160 140 230'] as const
+/** Six colours that read on both panel tokens, one per skill group. */
+export const GROUP_RGB = ['59 130 246', '214 158 74', '110 190 140', '232 121 169', '160 140 230', '56 178 196'] as const
 
 export function groupColour(group: number): string {
   return GROUP_RGB[((group % GROUP_RGB.length) + GROUP_RGB.length) % GROUP_RGB.length]

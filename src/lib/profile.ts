@@ -40,14 +40,16 @@ export const PROFILE_LINKS = [
   { label: 'Resume',    href: RESUME_URL, icon: 'resume' },
 ] as const
 
-// Grouped the way the résumé groups them, so a reader comparing the two sees
-// the same stack.
+// The full list, for About, the Person JSON-LD and the Playground skills box.
+// The résumé prints a shorter pick of its own (RESUME_SKILLS in
+// scripts/lib/resume.ts), so a longer list here does not cost it a page.
 export const SKILLS = [
-  { group: { en: 'Backend', zh: '后端' }, items: ['Python', 'C#', 'SQL', 'TypeScript', 'Node.js', 'REST APIs'] },
-  { group: { en: 'Data', zh: '数据' }, items: ['Databricks', 'dbt', 'SQL Server', 'PostgreSQL', 'MySQL', 'ETL'] },
-  { group: { en: 'Web', zh: 'Web 前端' }, items: ['React', 'Next.js', 'Tailwind CSS', 'Payload CMS'] },
-  { group: { en: 'Integration', zh: '系统集成' }, items: ['NetSuite', 'Boomi', 'EDI / SFTP', 'Webhooks'] },
-  { group: { en: 'Tooling', zh: '工具链' }, items: ['Docker', 'Git', 'GitHub Actions', 'Vercel', 'AWS S3'] },
+  { group: { en: 'Backend', zh: '后端' }, items: ['Python', 'C#', 'ASP.NET Core', 'TypeScript', 'Node.js', 'SQL', 'REST APIs'] },
+  { group: { en: 'Data', zh: '数据' }, items: ['SQL Server', 'PostgreSQL', 'MySQL', 'EF Core', 'Databricks', 'dbt', 'ETL', 'Power BI'] },
+  { group: { en: 'Web', zh: 'Web 前端' }, items: ['React', 'Vue', 'Next.js', 'Tailwind CSS', 'Payload CMS'] },
+  { group: { en: 'Integration', zh: '系统集成' }, items: ['NetSuite / SuiteQL', 'Boomi', 'EDI / SFTP', 'Webhooks', 'OAuth 2.0'] },
+  { group: { en: 'Cloud', zh: '云' }, items: ['AWS', 'Azure', 'Vercel'] },
+  { group: { en: 'Tooling', zh: '工具链' }, items: ['Linux', 'PowerShell', 'Git', 'GitHub', 'GitHub Actions', 'Docker', 'Playwright'] },
 ]
 
 // `location` is printed on the résumé only. `summary` is the one line the home
@@ -61,24 +63,26 @@ export const TIMELINE = [
     place: 'Value Windows & Doors',
     location: 'Duarte, CA',
     summary: {
-      en: 'Built three internal .NET apps on the company ERP; helped design a Databricks + dbt reporting platform and built part of it.',
-      zh: '做了三个接公司 ERP 的内部 .NET 应用；也参与设计 Databricks + dbt 报表平台，并搭了其中一部分。',
+      en: 'Built three .NET apps on the company ERP, two open to customers; moved core documents to NetSuite; own 60+ dbt models on Databricks.',
+      zh: '做了三个接公司 ERP 的 .NET 应用，两个已对客户开放；核心单据迁到 NetSuite；负责 60 多个 dbt 模型。',
     },
     bullets: {
       en: [
-        'Built and run three internal .NET 10 apps on the company ERP: a data hub that replaced three older services, a B2B ordering portal, and a read-only order tracking portal for customers.',
-        'Helped design a cloud data platform on Databricks + dbt and built part of it: raw ERP data moves through medallion layers (Bronze→Silver→Gold→Mart) into models for manufacturing, inventory, sales and workforce reporting.',
-        'Wrote C#/Python migration and integration pipelines that made the ERP more reliable at tens of thousands of records/day.',
-        'Built Power BI dashboards for executives, so teams can look up real-time operational metrics themselves.',
+        'Built and run three .NET 10 apps on the ERP: a data hub six departments use, and two portals open to customers.',
+        'Rebuilt the data hub as one system and cut over in 7 days; it flags discrepancies daily and blocks duplicate orders.',
+        'Moved core documents (orders, POs, receipts, items) from the legacy ERP to NetSuite in four months, in C#/Python.',
+        'Helped build a Databricks + dbt platform; in 2026 took over its NetSuite purchasing domain: 60+ dbt models.',
+        'Built a Vue component library shared by three web products, and an AI plug-in for the IT team with 25 skills.',
       ],
       zh: [
-        '搭了三个接公司 ERP 的内部 .NET 10 应用，并负责日常维护：数据中台（替掉了三个旧服务）、B2B 下单门户，还有给客户查订单的只读门户。',
-        '参与 Databricks + dbt 云数据平台的架构设计，并搭了其中一部分。ERP 原始数据按 Medallion（Bronze→Silver→Gold→Mart）分层整理成模型，制造、库存、销售和人力效率报表直接用。',
-        '用 C# 和 Python 写数据迁移和集成管道，提高了 ERP 系统的可靠性，每天跨部门处理数万条记录。',
-        '给管理层做 Power BI 看板，各团队可以自己查实时运营指标。',
+        '搭了三个接公司 ERP 的 .NET 10 应用并负责维护：六个部门在用的数据中台，和两个已对客户开放的门户。',
+        '把数据中台从三个旧服务重建成一个系统，7 天完成切换；每天自动出差异报告，重复订单提交前就拦下。',
+        '用 C# 和 Python 写脚本，四个月把核心单据（销售单、采购单、收货、物料）从旧 ERP 迁到 NetSuite。',
+        '参与设计 Databricks + dbt 数据平台并搭了其中一部分；2026 年起负责其中 NetSuite 的采购和供应链（60 多个 dbt 模型）。',
+        '做了一套给三个 Web 产品共用的 Vue 组件库；还给 IT 团队做了一个 AI 插件，25 个 skill 管数据结构和排障。',
       ],
     },
-    tech: ['C#', '.NET', 'ASP.NET Core', 'Databricks', 'dbt', 'Python', 'React', 'Vue', 'Power BI'],
+    tech: ['C#', '.NET', 'ASP.NET Core', 'NetSuite', 'Databricks', 'dbt', 'Python', 'React', 'Vue'],
   },
   {
     year: { en: '07/2022 – 01/2024', zh: '07/2022 – 01/2024' },

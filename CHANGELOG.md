@@ -10,6 +10,37 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.57.3] — 2026-12-18
+
+### Security — next 16.5.3，Payload 全家桶锁步升到 3.97.0（#199）
+
+`next` 从 16.5.1 升到 16.5.3（`package.json` 写 `^16.5.2`），`eslint-config-next` 跟到 16.5.3。16.5.2 修了 5 条 high、3 条 moderate 公告，
+和本站有关的是：图片优化接口的两条拒绝服务（本站用 `next/image`）、Server Action 重定向链泄露平台凭据、流式 Route Handler 的
+自动 HEAD 拒绝服务、跨域链接预取的 XSS、proxy（middleware）可被重复查询参数绕过（本站用 next-intl 的 proxy）。16.5.3 只是 backport 修复。
+
+`payload` 和 6 个 `@payloadcms/*` 一起从 3.94.2 升到 3.97.0。3.97.0 是一组 critical 安全修复：恢复集合版本要有读版本的权限、
+sessions 字段的访问要求有用户 ID、内置的 server function 要求后台权限、任务队列全局默认不可读写，drizzle 的 where 里 and / or
+同时生效、join 查询走校验过的路径。唯一标成 breaking 的是 db-mongodb 换 mongoose 9，本站用 Postgres，不受影响。
+
+- 不需要迁移。`@payloadcms/db-postgres` 的 dist 和 3.94.2 逐文件相同，`@payloadcms/drizzle` 的改动都在查询、事务和读取路径，
+  建表代码（`dist/schema`）没动；payload 本体里会影响表结构的 base fields 只改了访问函数和 ID 生成方式（`bson-objectid` 换成内置函数），
+  drizzle-orm 0.45.2、drizzle-kit 0.31.7 不变。CI 的 schema-drift 检查会再核一次。`importMap`、`payload-types.ts` 没有变化。
+- 锁文件只动了 next、`@next/*`、payload 这组包。npm 在旧锁上照样解不开互相精确锁定的 peer 依赖（ERESOLVE，同 #157），
+  做法还是先从锁文件删掉这些条目再装，没有用 `--force` / `--legacy-peer-deps`。
+- payload 3.97.0 的 `engines.node` 是 `>=26.13.1`；Vercel 和 CI 按 `26.x` 取最新版，不受影响，本机 26.13.0 只出 EBADENGINE 警告。
+- `npm audit --omit=dev` 前后都是 11 条（5 high / 6 moderate / 0 critical），都在 drizzle-kit、esbuild、lexical、dompurify、happy-dom、monaco 这些
+  已记录的包上；npm 的公告库目前还没把这几条 next / payload 公告算到 16.5.1 / 3.94.2 头上，所以数字没变。
+- 本地 `next build`、`next start` 后 `scripts/smoke.py` 全部 ok，`/admin/login`、`/api/blogs` 200，本站 Blob 仓库的图经 `/_next/image` 200。
+
+### Changed — 补记三个没写 CHANGELOG 的依赖 PR
+
+- #179：`payload` 和 `@payloadcms/*` 从 3.92.1 升到 3.94.2，锁文件里的 next 随之到 16.5.1（Dependabot）。
+- #197：next-intl 4.14.9 → 4.17.2，eslint-config-next → 16.5.1（Dependabot）。
+- #198：九个小版本 / 补丁升级：@tailwindcss/postcss 和 tailwindcss 4.3.5、@vercel/speed-insights 2.1.1、geist 1.10.0、graphql 16.15.0、
+  postcss 8.5.34、shiki 4.6.1、typescript-eslint 8.75.0、vitest 5.1.2（Dependabot）。
+
+---
+
 ## [1.57.2] — 2026-12-17
 
 两份体检（代码、线上，2026-12-13）里的七条小问题，一个 PR 收掉（#196）。未写库，不需要迁移。

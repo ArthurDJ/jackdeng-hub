@@ -12,6 +12,11 @@ import { Navbar } from '@/components/Navbar'
  *
  * `variant="blog"` copies the blog list instead: the header band, BlogCard's
  * 16:9 cover, meta row, title and excerpt, and the sidebar from lg up.
+ *
+ * A plain <div>, not <main id="main">: the list pages send this fallback and
+ * the real page in the same HTML (the page arrives hidden and replaces the
+ * fallback), so a <main id="main"> here made two of each in one document. The
+ * page's own <main id="main"> is the landmark and the skip link's target.
  */
 export function PageSkeleton({
   cards = 6,
@@ -28,7 +33,7 @@ export function PageSkeleton({
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-base)' }}>
       {withNavbar && <Navbar />}
 
-      <main id="main"
+      <div
         className="ds-container"
         style={{ paddingTop: 64, paddingBottom: 80 }}
         aria-busy="true"
@@ -62,7 +67,7 @@ export function PageSkeleton({
             </div>
           ))}
         </div>
-      </main>
+      </div>
     </div>
   )
 }
@@ -79,7 +84,7 @@ const card = {
 /** Same boxes as blog/(list)/view.tsx and BlogCard, so nothing moves on arrival. */
 function BlogListSkeleton({ cards }: { cards: number }) {
   return (
-    <main id="main" aria-busy="true" aria-live="polite">
+    <div aria-busy="true" aria-live="polite">
       <section className="border-b border-subtle ds-section-padding">
         <div className="ds-container">
           <div className="ds-skeleton" style={{ height: 40, width: 'min(200px, 50%)', marginBottom: 12 }} />
@@ -124,6 +129,6 @@ function BlogListSkeleton({ cards }: { cards: number }) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

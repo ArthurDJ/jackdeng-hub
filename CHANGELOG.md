@@ -10,6 +10,48 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.57.2] — 2026-12-17
+
+两份体检（代码、线上，2026-12-13）里的七条小问题，一个 PR 收掉（#196）。未写库，不需要迁移。
+
+### Security — 图片优化只放行本站的 Blob 仓库
+
+- `next.config.mjs` 的 `images.remotePatterns` 原来写的是 `**.public.blob.vercel-storage.com`，任何 Vercel 用户的 Blob 仓库都匹配，
+  别人可以拿 `/_next/image?url=…` 用本站的图片优化额度处理自己的图。改成本站仓库的子域名 `ijgzyr8aigbc9ff3.public.blob.vercel-storage.com`，
+  CSP 的 `img-src` 同步收窄，两处共用一个 `BLOB_HOST` 常量。2026-12-17 爬了 sitemap 里全部 110 个页面，图片只来自这一个仓库。
+  本地 `next start` 实测：本站仓库的图 200，别的仓库 400。以后换 Blob 仓库要改这个常量。
+
+### Fixed
+
+- 后台改 Media（替代文本、caption 署名、换图、删除）不会让缓存失效，页面最长一小时后才更新。`Media` 集合补上和其他集合一样的
+  `revalidateAfterChange()` / `revalidateAfterDelete()`。新测试 `src/collections/revalidateHooks.test.ts` 核对所有对外可见的集合都挂了这两个钩子，
+  并实际调一次 Media 的钩子。
+- 博客、归档、项目、工具四个列表页（中英共 8 页）的 HTML 里有两个 `<main id="main">`：`loading.tsx` 的骨架和真实页面同在一份文档里，
+  真实页面先隐藏、再替换骨架。骨架（`PageSkeleton`）改成普通的 `div`，每页只剩页面自己的 `main`，跳转链接 `#main` 仍然指向它。
+  本地 build 后查了 14 个页面，每页 `<main>` 和 `id="main"` 各一个。
+- 文章页的分享元数据补齐：`og:type=article`、`og:site_name`、`og:locale` 和 `og:locale:alternate`、`og:image:alt`、
+  `article:published_time` / `modified_time`（和 JSON-LD 用同样的日期）、`article:section`、`article:tag`，Twitter 卡片也带上标题、描述和图片 alt。
+  页面设了 `openGraph` 会整块替换 layout 的，所以这些都在 `src/lib/articleMeta.ts` 里一起给出，有测试。草稿仍然只按 `status: published` 查，
+  脚本里所有未发布的 slug 本地都是 404、没有文章元数据。
+
+### Changed — 标签页不进索引
+
+- 所有标签页（含分页）改为 `noindex, follow`，sitemap 不再列标签页，也不再查标签表。十篇文章、18 个标签，多数标签只有一篇，
+  标签页只是把一张已经在 sitemap 里的卡片再列一遍。没有按「少于 2 篇」划线：那样页面和 sitemap 要共用同一个阈值，
+  文章一发布页面就会在索引里进进出出。分类页不变。
+
+### Added — 评论反垃圾钩子的测试
+
+- `src/collections/Comments.test.ts`：只改创建、不管更新；登录用户原样放行；蜜罐有内容时抛 `bot_detected`（只有空格不算）；
+  按 IP 查最近一小时、`overrideAccess`；第 5 条放行、第 6 条 `rate_limited`；客户端传的 `status` 被改回 pending、honeypot 去掉；
+  没有 `clientIp` 时落到 `unknown`；不读提交数据里的 `ip`。不连库。Turnstile 和长度限制不在这个钩子里（分别在提交路由和字段校验），没有重复测。
+
+### Changed — 文档
+
+- `AI_DEPLOY.md`、`.env.example` 里的 `.env.local` 改成 `.env`，补一句为什么只留一个文件；写库脚本守卫的说法改成 #159 之后的「不是本机就算生产」。
+
+---
+
 ## [1.57.1] — 2026-12-17
 
 ### Changed — 鼠标拖尾的雪花改成六角形（#195）

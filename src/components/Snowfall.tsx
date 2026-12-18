@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { snowFlakeCount } from '@/lib/snowSeason'
-import { addTrailFlakes, emitAlong, stepTrail, trailAlpha, trailSwayX, trailsFor, type Emitter, type TrailFlake } from '@/lib/snowTrail'
+import { addTrailFlakes, emitAlong, flakeSegments, stepTrail, trailAlpha, trailSwayX, trailsFor, type Emitter, type TrailFlake } from '@/lib/snowTrail'
 
 /**
  * The snowfall itself, loaded lazily by SnowHost. One fixed canvas over the
@@ -13,8 +13,9 @@ import { addTrailFlakes, emitAlong, stepTrail, trailAlpha, trailSwayX, trailsFor
  * reading progress bar and sonner's toasts. Flakes pass behind the navbar's
  * frosted glass, which keeps the bar's text clear.
  *
- * With a real mouse it also leaves a short trail: a few tiny flakes drop
- * from the pointer as it moves, fall a little and fade (src/lib/snowTrail.ts).
+ * With a real mouse it also leaves a short trail: a few small six-armed
+ * flakes drop from the pointer as it moves, turn, fall a little and fade
+ * (src/lib/snowTrail.ts).
  * Same canvas and same loop as the snowfall, so the trail stops with it.
  */
 
@@ -91,11 +92,19 @@ export function Snowfall() {
         ctx.arc(f.x + Math.sin(t * f.freq + f.phase) * f.sway, f.y, f.r, 0, Math.PI * 2)
         ctx.fill()
       }
-      for (const f of trail) {
-        ctx.globalAlpha = p.max * trailAlpha(f)
-        ctx.beginPath()
-        ctx.arc(f.x + trailSwayX(f), f.y, f.r, 0, Math.PI * 2)
-        ctx.fill()
+      if (trail.length) {
+        ctx.strokeStyle = `rgb(${p.rgb})`
+        ctx.lineWidth = 1
+        ctx.lineCap = 'round'
+        for (const f of trail) {
+          ctx.globalAlpha = p.max * trailAlpha(f)
+          ctx.beginPath()
+          for (const [x1, y1, x2, y2] of flakeSegments(f.x + trailSwayX(f), f.y, f.r, f.rot)) {
+            ctx.moveTo(x1, y1)
+            ctx.lineTo(x2, y2)
+          }
+          ctx.stroke()
+        }
       }
       ctx.globalAlpha = 1
     }

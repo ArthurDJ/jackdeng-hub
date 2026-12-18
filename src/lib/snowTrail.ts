@@ -8,6 +8,11 @@
  * since the last flake and drops one every `spacing` px along the path, so a
  * still pointer emits nothing and a slow drag emits as much per px as a fast
  * flick (up to `maxPerMove` per event, so a jump does not paint a line).
+ *
+ * Unlike the snowfall's round dots, trail flakes are drawn as six-armed
+ * snowflakes (`flakeSegments`) that turn slowly as they fall. Plain arms
+ * only: a V-branch on each arm was tried, but at 3–5 px arms with a 1 px line
+ * it blurred the flake into a blob.
  */
 
 export const TRAIL = {
@@ -20,9 +25,15 @@ export const TRAIL = {
   /** Seconds a flake lives. */
   lifeMin: 0.8,
   lifeMax: 1.4,
-  /** Radius in CSS px: a little smaller than the snowfall's 0.8–2.4. */
-  rMin: 0.7,
-  rMax: 1.8,
+  /**
+   * Arm length in CSS px. A six-armed flake needs this much to read as one;
+   * at the snowfall's 0.8–2.4 px it would be a dot.
+   */
+  rMin: 3,
+  rMax: 5,
+  /** Turning speed in radians per second, either direction (60–120°/s). */
+  spinMin: Math.PI / 3,
+  spinMax: (2 * Math.PI) / 3,
   /** Seconds to fade in, so a flake does not pop at the cursor tip. */
   fadeIn: 0.08,
 } as const
@@ -38,6 +49,9 @@ export type TrailFlake = {
   sway: number
   freq: number
   phase: number
+  /** Current angle and turning speed (rad, rad/s; negative turns the other way). */
+  rot: number
+  spin: number
 }
 
 /** Where the pointer was last seen and how far it has gone since the last flake. */
@@ -79,6 +93,8 @@ export function makeTrailFlake(x: number, y: number, rand: Rand = Math.random): 
     sway: 2 + rand() * 4,
     freq: 2 + rand() * 3,
     phase: rand() * Math.PI * 2,
+    rot: rand() * (Math.PI / 3), // six-fold, so 0–60° covers every look
+    spin: (rand() < 0.5 ? -1 : 1) * (TRAIL.spinMin + rand() * (TRAIL.spinMax - TRAIL.spinMin)),
   }
 }
 
@@ -113,6 +129,7 @@ export function stepTrail(list: TrailFlake[], dt: number): void {
     if (f.age >= f.life) continue
     f.x += f.vx * dt
     f.y += f.vy * dt
+    f.rot += f.spin * dt
     list[n++] = f
   }
   list.length = n
@@ -127,4 +144,25 @@ export function trailAlpha(f: TrailFlake): number {
 /** Horizontal sway around the flake's drift, in px. */
 export function trailSwayX(f: TrailFlake): number {
   return Math.sin(f.age * f.freq + f.phase) * f.sway
+}
+
+/** The six arm tips of a flake centred at (x, y): length r, 60° apart, the first at `rot`. */
+export function flakeArms(x: number, y: number, r: number, rot: number): { x: number; y: number }[] {
+  const tips: { x: number; y: number }[] = []
+  for (let k = 0; k < 6; k++) {
+    const a = rot + (k * Math.PI) / 3
+    tips.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r })
+  }
+  return tips
+}
+
+/** A stroke from (x1, y1) to (x2, y2). */
+export type Segment = [x1: number, y1: number, x2: number, y2: number]
+
+/** The three strokes that draw one flake: opposite arm tips joined through the centre. */
+export function flakeSegments(x: number, y: number, r: number, rot: number): Segment[] {
+  const tips = flakeArms(x, y, r, rot)
+  const segs: Segment[] = []
+  for (let k = 0; k < 3; k++) segs.push([tips[k].x, tips[k].y, tips[k + 3].x, tips[k + 3].y])
+  return segs
 }

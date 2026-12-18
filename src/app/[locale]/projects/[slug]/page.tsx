@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 import { asLocale } from '@/i18n/routing'
-import { populated } from '@/lib/relations'
+import { populated, populatedList } from '@/lib/relations'
 import type { Project } from '@/payload-types'
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
@@ -18,6 +18,9 @@ import { ogCardUrl } from '@/lib/ogCard'
 import { localeAlternates } from '@/lib/alternates'
 import { fitDescription, pageTitle } from '@/lib/metaText'
 import { PROJECT_SORT } from '@/lib/projectOrder'
+import { postsForProject } from '@/lib/projectPosts'
+import { BlogCard } from '@/components/BlogCard'
+import { ProjectMiniCard } from '@/components/ProjectMiniCard'
 
 // ISR, same as blog/[slug]. This page was force-dynamic from v1.3.1 until
 // now; the DYNAMIC_SERVER_USAGE 500 that prompted it was the layout reading
@@ -115,6 +118,20 @@ export default async function ProjectDetailPage({ params }: Props) {
     limit: 3,
     locale: asLocale(locale),
   }), `other projects for projects/${slug} (${locale})`)
+
+  // Posts about this project (src/lib/projectPosts.ts). Published only, so a
+  // paired draft shows nothing; optional, like the other projects above.
+  const postSlugs = postsForProject(slug)
+  const { docs: relatedPosts } = postSlugs.length
+    ? await orEmpty(payload.find({
+        collection: 'blogs',
+        where: { status: { equals: 'published' }, slug: { in: postSlugs } },
+        sort: '-publishedAt',
+        depth: 1,
+        limit: postSlugs.length,
+        locale: asLocale(locale),
+      }), `related posts for projects/${slug} (${locale})`)
+    : { docs: [] }
 
   // JSON-LD
   const jsonLd = {
@@ -272,6 +289,32 @@ export default async function ProjectDetailPage({ params }: Props) {
           </Link>
         </div>
 
+        {/* Posts about this project; no heading when there are none. */}
+        {relatedPosts.length > 0 && (
+          <section style={{ marginTop: '4rem' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1.25rem', letterSpacing: '-0.02em' }}>
+              {t('relatedPosts')}
+            </h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
+              {relatedPosts.map((post) => (
+                <BlogCard
+                  heading="h3"
+                  key={post.id}
+                  title={post.title}
+                  slug={post.slug}
+                  excerpt={post.excerpt}
+                  coverImage={populated(post.coverImage)}
+                  category={populated(post.category)}
+                  tags={populatedList(post.tags)}
+                  publishedAt={post.publishedAt}
+                  featured={post.featured}
+                  content={post.content}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Other projects */}
         {otherProjects.length > 0 && (
           <section style={{ marginTop: '4rem' }}>
@@ -279,41 +322,9 @@ export default async function ProjectDetailPage({ params }: Props) {
               {t('relatedProjects')}
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1rem' }}>
-              {otherProjects.filter(p => p.slug).map((other) => {
-                const oBadge = projectBadge(other, labels)
-                const oTech: string[] = (other.techStack ?? []).map((t) => t.tech).filter(Boolean)
-                return (
-                  <Link
-                    key={other.id}
-                    href={`/projects/${other.slug}`}
-                    style={{ textDecoration: 'none' }}
-                  >
-                    <div className="ds-card-hover" style={{
-                      background: 'var(--bg-panel)', border: '1px solid var(--border-default)',
-                      borderRadius: 10, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 8,
-                    }}>
-                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 }}>
-                        <span style={{ fontSize: 14, fontWeight: 510, color: 'var(--text-primary)', lineHeight: 1.4 }}>{other.name}</span>
-                        {oBadge && (
-                          <span style={{ fontSize: 10, fontWeight: 510, padding: '2px 6px', borderRadius: 9999, whiteSpace: 'nowrap', background: oBadge.colors.bg, color: oBadge.colors.text, border: `1px solid ${oBadge.colors.border}`, flexShrink: 0 }}>
-                            {oBadge.label}
-                          </span>
-                        )}
-                      </div>
-                      <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
-                        {other.shortDescription}
-                      </p>
-                      {oTech.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                          {oTech.slice(0, 3).map(tech => (
-                            <span key={tech} style={{ fontSize: 10, padding: '2px 6px', borderRadius: 9999, background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border-default)' }}>{tech}</span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </Link>
-                )
-              })}
+              {otherProjects.filter(p => p.slug).map((other) => (
+                <ProjectMiniCard key={other.id} project={other} labels={labels} />
+              ))}
             </div>
           </section>
         )}

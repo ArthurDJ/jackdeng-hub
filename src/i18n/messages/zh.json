@@ -82,7 +82,8 @@
       "completed": "已完成",
       "onHold": "暂停"
     },
-    "viewProject": "查看项目"
+    "viewProject": "查看项目",
+    "openSource": "源码在 GitHub 上"
   },
   "blog": {
     "shareOnTwitter": "分享到 Twitter",
@@ -128,6 +129,7 @@
     "copyLink": "复制链接",
     "copied": "已复制！",
     "relatedPosts": "相关文章",
+    "relatedProjects": "相关项目",
     "tableOfContents": "目录",
     "categoryEyebrow": "分类",
     "categoryMetaTitle": "{name} — 文章",
@@ -203,6 +205,7 @@
     "viewOnGitHub": "GitHub →",
     "techStack": "技术栈",
     "relatedProjects": "其他项目",
+    "relatedPosts": "相关文章",
     "noProjects": "暂无项目。",
     "viewDetails": "查看详情",
     "archiveTitle": "项目归档",

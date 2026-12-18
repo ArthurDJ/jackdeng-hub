@@ -76,9 +76,11 @@ const PATCHES: Patch[] = [
   // The old text claimed things that stopped being true: no client-side JS,
   // sub-200 ms TTFB (never measured), self-hosted, REST/GraphQL (GraphQL has
   // been off since #74).
+  // 2026-12: on the home page instead of the order tracking portal, so the
+  // four highlights mix work and personal and one has public source and posts.
   {
     slug: 'jackdeng-hub',
-    set: { year: '2026–' },
+    set: { year: '2026–', isPinned: true },
     locales: { en: { madeAt: 'Personal' }, zh: { madeAt: '个人项目' } },
     fromDraft: true,
   },
@@ -110,7 +112,8 @@ const PATCHES: Patch[] = [
   // Created by add-projects.ts; later edits to its text come through here.
   // 2026-12: open to customers, a Results section, 36 releases in two months
   // instead of 32 in two weeks.
-  { slug: 'order-tracking-portal', fromDraft: true },
+  // 2026-12: off the home page (stays on /projects), making room for this site.
+  { slug: 'order-tracking-portal', set: { isPinned: false }, fromDraft: true },
 ]
 
 /** Replace `from` with `to` in the one Lexical text node that contains it. */

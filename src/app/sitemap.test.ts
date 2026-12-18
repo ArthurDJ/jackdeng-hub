@@ -33,14 +33,20 @@ describe('sitemap', async () => {
 
   it('lists posts, used taxonomy, projects with a slug and tools', () => {
     expect(urls).toEqual(expect.arrayContaining([
-      '/blog/newer', '/blog/older', '/blog/category/data', '/blog/tag/dbt', '/projects/data-hub', '/tools/cron-explainer',
+      '/blog/newer', '/blog/older', '/blog/category/data', '/projects/data-hub', '/tools/cron-explainer',
     ]))
   })
 
-  // An empty category or tag page says "no posts" and carries noindex.
-  it('leaves out categories and tags no post uses, and projects without a slug', () => {
+  // Every tag page is noindex (blog/tag/[slug]/view.tsx), so none is listed,
+  // used or not, and the tags are not even fetched.
+  it('lists no tag pages', () => {
+    expect(urls.filter((u) => u.includes('/blog/tag/'))).toEqual([])
+    expect(calls.some((a) => a.collection === 'tags')).toBe(false)
+  })
+
+  // An empty category page says "no posts" and carries noindex.
+  it('leaves out categories no post uses, and projects without a slug', () => {
     expect(urls).not.toContain('/blog/category/empty')
-    expect(urls).not.toContain('/blog/tag/unused')
     expect(urls.filter((u) => u.startsWith('/projects/') && u !== '/projects/archive')).toEqual(['/projects/data-hub'])
   })
 

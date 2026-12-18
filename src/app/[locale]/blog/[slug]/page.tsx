@@ -31,6 +31,7 @@ import { toJsonLd } from '@/lib/jsonLd'
 import { ogCardUrl } from '@/lib/ogCard'
 import { localeAlternates } from '@/lib/alternates'
 import { fitDescription, pageTitle } from '@/lib/metaText'
+import { articleShareMeta } from '@/lib/articleMeta'
 
 export const revalidate = 3600
 
@@ -96,16 +97,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: pageTitle(title, locale),
     description: fitDescription(description, locale),
-    openGraph: {
+    ...articleShareMeta({
+      locale,
       url: `${BASE}/${locale}/blog/${slug}`,
       title: `${title} — Jack Deng`,
       description,
-      images: [ogImage],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      images: [ogImage.url],
-    },
+      image: ogImage,
+      imageAlt: title,
+      // Same dates as the JSON-LD below.
+      publishedAt: blog.publishedAt ?? blog.createdAt,
+      updatedAt: blog.updatedAt,
+      section: populated(blog.category)?.name,
+      tags: populatedList(blog.tags).map((tag) => tag.name).filter(Boolean),
+    }),
     alternates: localeAlternates(locale, `/blog/${slug}`),
   }
 }

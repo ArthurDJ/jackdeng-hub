@@ -43,7 +43,8 @@ const getSitemapData = unstable_cache(
   async () => {
     const payload = await getPayload()
 
-    // ── Fetch all published blogs, categories, tags, projects, tools in parallel ──
+    // ── Fetch all published blogs, categories, projects, tools in parallel ──
+    // No tags: tag pages are noindex and stay out of the sitemap (see below).
     // No fallbacks. An empty result would drop every URL of that type from
     // the sitemap; a throw is not cached, so the next request tries again.
     return Promise.all([
@@ -53,16 +54,10 @@ const getSitemapData = unstable_cache(
         sort: '-publishedAt',
         depth: 0,
         pagination: false,
-        select: { slug: true, publishedAt: true, updatedAt: true, category: true, tags: true },
+        select: { slug: true, publishedAt: true, updatedAt: true, category: true },
       }),
       payload.find({
         collection: 'categories',
-        depth: 0,
-        pagination: false,
-        select: { slug: true },
-      }),
-      payload.find({
-        collection: 'tags',
         depth: 0,
         pagination: false,
         select: { slug: true },
@@ -89,7 +84,7 @@ const getSitemapData = unstable_cache(
 )
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [blogsResult, categoriesResult, tagsResult, projectsResult, toolsResult] = await getSitemapData()
+  const [blogsResult, categoriesResult, projectsResult, toolsResult] = await getSitemapData()
 
   // ── Static pages ──
   // Each list page is as new as the newest thing it lists. The home page
@@ -114,19 +109,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     (blog) => entry(`/blog/${blog.slug}`, postModified(blog)),
   )
 
-  // ── Category and tag pages ──
+  // ── Category pages ──
   // Only the ones some published post uses: the rest render "no posts found"
   // and carry noindex, so listing them here would contradict the page.
   // Each is dated by its newest post.
+  //
+  // Tag pages are left out altogether. Every one carries noindex, follow
+  // (blog/tag/[slug]/view.tsx): with about ten posts most tags have one, and
+  // a tag page is then a copy of a single card already in the sitemap.
   const counts = countPostsByTaxonomy(blogsResult.docs)
   const dated = latestByTaxonomy(blogsResult.docs)
 
   const categoryEntries: MetadataRoute.Sitemap = withPosts(categoriesResult.docs, counts.categories).map(
     (cat) => entry(`/blog/category/${cat.slug}`, dated.categories.get(cat.id)),
-  )
-
-  const tagEntries: MetadataRoute.Sitemap = withPosts(tagsResult.docs, counts.tags).map(
-    (tag) => entry(`/blog/tag/${tag.slug}`, dated.tags.get(tag.id)),
   )
 
   // ── Project pages ──
@@ -143,7 +138,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticEntries,
     ...blogEntries,
     ...categoryEntries,
-    ...tagEntries,
     ...projectEntries,
     ...toolEntries,
   ]

@@ -9,7 +9,7 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 // What each source is for:
 //   challenges.cloudflare.com         Turnstile on the comment form: its
 //                                     script, its iframe, its API calls
-//   *.public.blob.vercel-storage.com  covers and media (Vercel Blob)
+//   BLOB_HOST (below)                 covers and media (Vercel Blob)
 //   data: / blob:                     inline SVG icons, Payload admin previews
 //
 // 'unsafe-inline' stays in script-src: Next streams each page as inline
@@ -30,6 +30,15 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 // and nothing else on the CDN. src/lib/adminCsp.test.ts fails when a
 // dependency upgrade moves Monaco to another version.
 const DEV = process.env.NODE_ENV === 'development'
+
+// The site's own Vercel Blob store, where every cover and media upload lives.
+// Named exactly rather than as *.public.blob.vercel-storage.com: that pattern
+// matched every Vercel customer's store, so anyone could have sent their own
+// images through this site's image optimizer (/_next/image?url=…) and spent
+// its quota. A new Blob store gets a new subdomain; change it here, for both
+// the optimizer and img-src. On 2026-12-17 every image on every page in the
+// sitemap came from this host.
+const BLOB_HOST = 'ijgzyr8aigbc9ff3.public.blob.vercel-storage.com'
 const MONACO_CDN = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/'
 function policy({ admin }) {
   const monaco = admin ? ` ${MONACO_CDN}` : ''
@@ -37,7 +46,7 @@ function policy({ admin }) {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com${monaco}`,
     `style-src 'self' 'unsafe-inline'${monaco}`,
-    "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
+    `img-src 'self' data: blob: https://${BLOB_HOST}`,
     `font-src 'self' data:${monaco}`,
     "connect-src 'self' https://challenges.cloudflare.com",
     "frame-src 'self' https://challenges.cloudflare.com",
@@ -103,7 +112,8 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**.public.blob.vercel-storage.com',
+        hostname: BLOB_HOST,
+        pathname: '/**',
       },
     ],
   },

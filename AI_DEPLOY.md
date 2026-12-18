@@ -30,14 +30,14 @@ Set these in the Vercel project settings. `.env.example` lists the same set.
 | `NEXT_PUBLIC_SERVER_URL` | The site origin, used for absolute URLs: canonical links, the sitemap, `robots.txt`, the feed. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob. Without it the storage plugin is off, and uploads land in `public/media` on whichever machine ran them. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Comment spam protection. Without the secret, `POST /api/comments/submit` answers 503 in production and writes nothing. As of #49 only Production had them, so previews and local dev do not load the widget. |
-| `REVALIDATE_SECRET` | Lets the write scripts expire the live site's caches after writing (`POST /api/revalidate`, #107). Production, and the same value in `.env.local`; at least 32 characters, for example `openssl rand -hex 32`. Unset, the route answers 503 and script writes show up within the hour. |
+| `REVALIDATE_SECRET` | Lets the write scripts expire the live site's caches after writing (`POST /api/revalidate`, #107). Production, and the same value in `.env`; at least 32 characters, for example `openssl rand -hex 32`. Unset, the route answers 503 and script writes show up within the hour. |
 
 ### Migrations
 
 Schema changes ship as hand-written migrations in `src/migrations/`, registered in `src/migrations/index.ts`. They are applied to production **by hand**:
 
 ```bash
-npm run migrate   # payload migrate, against DATABASE_URI from .env.local, which is production
+npm run migrate   # payload migrate, against DATABASE_URI from .env, which is production
 ```
 
 - **Ask before running it:** it writes to production.
@@ -50,12 +50,13 @@ npm run migrate   # payload migrate, against DATABASE_URI from .env.local, which
 
 ```bash
 npm ci
-cp .env.example .env.local   # then fill in the values
+cp .env.example .env   # then fill in the values
 npm run dev
 ```
 
-- **The maintainer's `.env.local` points at the production database.** `npm run dev` does not change the schema (schema push is off), but anything written through the local `/admin` or a script lands in production.
-- **Write scripts refuse production:** scripts in `scripts/` that write exit when `DATABASE_URI` is a Supabase host, unless run with `--apply` (`scripts/lib/env.ts`).
+- **The maintainer's `.env` points at the production database.** `npm run dev` does not change the schema (schema push is off), but anything written through the local `/admin` or a script lands in production.
+- **Keep one env file, `.env`, and no `.env.local`.** Both are read, but they disagree on which wins: the scripts' `loadEnv()` reads `.env` first and dotenv does not overwrite, so `.env` wins there; `next dev`, `next build` and `payload migrate` go through `@next/env`, where `.env.local` wins. With both files the site and the scripts can end up on different databases.
+- **Write scripts refuse production:** scripts in `scripts/` that write exit unless run with `--apply` when `DATABASE_URI` is anything but localhost / 127.0.0.1, missing or unparseable included (`requireApply()` in `scripts/lib/env.ts`, #159).
 - **A local database:** start Postgres 16 in Docker, point `DATABASE_URI` at it, and run `npm run migrate`.
 - **Request-time errors only appear on a production build:** use `next build && next start`. `next dev` never renders statically, which is how #26 reached production.
 

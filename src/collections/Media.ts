@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { revalidateAfterChange, revalidateAfterDelete } from '../lib/revalidate'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -44,6 +45,14 @@ export const Media: CollectionConfig = {
         return data
       },
     ],
+    // Pages show a media document's alt text, its caption (the CC BY-SA
+    // credit under a cover, #165) and its file, so editing or replacing one
+    // in /admin expires the caches like every other collection does. An
+    // upload nothing uses yet expires them too; that costs a rebuild of each
+    // page on its next visit, and is simpler than finding the documents that
+    // point at this one.
+    afterChange: [revalidateAfterChange()],
+    afterDelete: [revalidateAfterDelete()],
   },
   upload: {
     staticDir: path.resolve(dirname, '../../public/media'),

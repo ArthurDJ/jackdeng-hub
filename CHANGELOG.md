@@ -28,7 +28,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - 不写上线月份（同 #151），不写业务量、估算和工时金额；B2B / 订单门户的测试数沿用站上原来的数。
   - `jackdeng-hub` 的本机草稿比库里旧，同样从库里导出覆盖，预演显示 nothing to change，免得写库时把本站项目页改回旧稿。
 - `scripts/add-projects.ts`：新项目 `erp-migration`（ERP Migration to NetSuite / ERP 迁移到 NetSuite，VWD，2026，completed），
-  技术栈只写经历里已有的 C#、Python、NetSuite。
+  技术栈 C#、Python、NetSuite、NetSuite SuiteQL、SQL Server（后两项维护者确认）。
 - `scripts/patch-projects.ts`：四条补丁本来就是 `fromDraft`，只补了说明这次改了什么的注释。
 - 架构示意图：data-hub 供应商那格去掉 "SFTP"；b2b-customer-portal 删掉「反向代理」那格；新增 erp-migration 的三格图
   （旧 ERP → 迁移脚本 → 新 ERP）。`projectDiagrams.test.ts` 里 `card: false` 的测试原来拿 proxy 举例，改用测试里自造的 stage。
@@ -36,6 +36,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   核心单据四个月迁到 NetSuite、60 多个 dbt 模型、组件库三个产品共用、IT 的 AI 插件 25 个 skill。`tech` 加 NetSuite、去掉 Power BI。
   首页简介和 About 的 bio2 不再说三个都是内部应用。
 - 简历：DataHub 第 2 条去掉 "over SFTP"，订单门户改成头两个月 36 个版本；三份 PDF 重新生成，仍是一页（Windows 上的 Chrome 打印）。
+- Review 后补（同一 PR）：简历 DataHub 第 2 条去掉「30 min」报警阈值，和项目页一致；经历迁移那条中英列的单据对齐（中文去掉「发货」，英文加上会折行、简历变两页）；`erp-migration` 技术栈加上维护者确认的 NetSuite SuiteQL 和 SQL Server。
+- 技能（同一 PR，维护者确认）：站上（About、Person JSON-LD 的 `knowsAbout`、Playground 的技能掉落）用完整列表，分六组：
+  后端（Python、C#、ASP.NET Core、TypeScript、Node.js、SQL、REST APIs）、数据（SQL Server、PostgreSQL、MySQL、EF Core、Databricks、dbt、ETL、Power BI）、
+  Web 前端（React、Vue、Next.js、Tailwind CSS、Payload CMS）、系统集成（NetSuite / SuiteQL、Boomi、EDI / SFTP、Webhooks、OAuth 2.0）、
+  新增的「云」（AWS、Azure、Vercel）、工具链（Linux、PowerShell、Git、GitHub、GitHub Actions、Docker、Playwright）。
+  简历不再读 `SKILLS`，改读 `scripts/lib/resume.ts` 里更短的 `RESUME_SKILLS`（每组 3–5 项，最后一组叫 Cloud & tools），仍是一页。
+  技能掉落加第六种组色（`skillDrop.ts`，加测试确认每组颜色不重复）；胶囊从 27 个变 35 个，375px 下 300px 高的盒子堆出了上沿，
+  盒子高度改成 `clamp(440px, 42vw, 460px)`，手机和桌面都看过，35 个都在盒子里。
 
 **本 PR 没有写库。** 合并部署后，先跑 `scripts/snapshot-projects.ts` 留快照，再对 `patch-projects.ts`、`add-projects.ts` 带 `--apply`，要维护者确认。
 只读预演见 PR 描述。

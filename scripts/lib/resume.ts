@@ -2,7 +2,6 @@ import {
   CONTACT_EMAIL,
   EDUCATION,
   PROFILE_LINKS,
-  SKILLS,
   TIMELINE,
   printableUrl,
 } from '../../src/lib/profile'
@@ -17,6 +16,19 @@ import {
  * lines live here. Keep them in step with the project pages, but vaguer about
  * the employer: no vendor or supplier names, no go-live months.
  */
+/**
+ * The skills line on paper: a short pick per group, chosen for the words a
+ * reader scans for. The site shows the full list (SKILLS in
+ * src/lib/profile.ts); this one stays short so the résumé keeps to a page.
+ */
+export const RESUME_SKILLS = [
+  { group: 'Backend', items: ['Python', 'C#', 'ASP.NET Core', 'TypeScript', 'SQL'] },
+  { group: 'Data', items: ['SQL Server', 'PostgreSQL', 'Databricks', 'dbt', 'Power BI'] },
+  { group: 'Web', items: ['React', 'Vue', 'Next.js'] },
+  { group: 'Integration', items: ['NetSuite / SuiteQL', 'Boomi', 'EDI', 'OAuth 2.0'] },
+  { group: 'Cloud & tools', items: ['AWS', 'Azure', 'Linux', 'Docker', 'GitHub Actions'] },
+]
+
 export const RESUME_PROJECTS = [
   {
     name: 'DataHub',
@@ -24,7 +36,7 @@ export const RESUME_PROJECTS = [
     year: '2026',
     bullets: [
       'Consolidated a 3-service legacy integration platform into one ASP.NET Core app with 345 API endpoints, cut over only after an automated reconciliation harness diffed every endpoint; 130+ releases in under 6 weeks.',
-      'Built a supplier EDI file exchange that fails closed: all 9 export paths are gated, the archive is append-only at 3 layers, and a missed pickup alerts within 30 min; tests grew from about 2,200 to 5,100+.',
+      'Built a supplier EDI file exchange that fails closed: all 9 export paths are gated, the archive is append-only at 3 layers, and a missed pickup raises an alert; tests grew from about 2,200 to 5,100+.',
     ],
   },
   {
@@ -69,8 +81,8 @@ export function renderResumeHtml(): string {
     .map(({ href }) => `<a href="${esc(href)}">${esc(printableUrl(href))}</a>`)
     .join('<span class="sep">·</span>')
 
-  const skills = SKILLS.map(
-    ({ group, items }) => `<li><b>${esc(group.en)}:</b> ${esc(items.join(', '))}</li>`,
+  const skills = RESUME_SKILLS.map(
+    ({ group, items }) => `<li><b>${esc(group)}:</b> ${esc(items.join(', '))}</li>`,
   ).join('')
 
   const experience = TIMELINE.map(

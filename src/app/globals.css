@@ -1070,7 +1070,9 @@
     flex-wrap: wrap;
     align-content: flex-end;
     gap: 8px;
-    height: clamp(300px, 42vw, 400px);
+    /* 35 pills since 2026-12: at 300px a phone-width box piled them past the
+       top edge, so the floor went up. */
+    height: clamp(440px, 42vw, 460px);
     margin: 0;
     padding: 16px;
     overflow: hidden;

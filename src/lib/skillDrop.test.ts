@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GROUP_RGB, groupColour, spawnPoints } from './skillDrop'
+import { SKILLS } from './profile'
 import { seeded } from './seeded'
 
 const sizes = Array.from({ length: 26 }, (_, i) => ({ w: 60 + (i % 5) * 12, h: 30 }))
@@ -36,5 +37,10 @@ describe('groupColour', () => {
     expect(groupColour(0)).toBe(GROUP_RGB[0])
     expect(groupColour(GROUP_RGB.length)).toBe(GROUP_RGB[0])
     expect(groupColour(-1)).toBe(GROUP_RGB.at(-1))
+  })
+
+  it('has a colour of its own for every skill group', () => {
+    expect(GROUP_RGB.length).toBeGreaterThanOrEqual(SKILLS.length)
+    expect(new Set(GROUP_RGB).size).toBe(GROUP_RGB.length)
   })
 })

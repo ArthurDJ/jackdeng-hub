@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { snowFlakeCount } from '@/lib/snowSeason'
-import { addTrailFlakes, emitAlong, stepTrail, trailAlpha, trailSwayX, type Emitter, type TrailFlake } from '@/lib/snowTrail'
+import { addTrailFlakes, emitAlong, stepTrail, trailAlpha, trailSwayX, trailsFor, type Emitter, type TrailFlake } from '@/lib/snowTrail'
 
 /**
  * The snowfall itself, loaded lazily by SnowHost. One fixed canvas over the
@@ -145,7 +145,7 @@ export function Snowfall() {
       // vortex) the pointer is drawing or dragging something with its own
       // particles; flakes on top would muddle it. Pointer capture keeps the
       // target on that canvas for a whole drag.
-      if (e.pointerType !== 'mouse' || e.target instanceof HTMLCanvasElement) {
+      if (!trailsFor(e.pointerType, e.target instanceof HTMLCanvasElement)) {
         emitter = null
         return
       }

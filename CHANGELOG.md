@@ -19,11 +19,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - 画在飘雪已有的那张画布上，用同一个动画循环：不加第二张全屏画布，也不加第二个循环；代码随 `Snowfall` 一起懒加载。
   所以飘雪关掉、不在季节内、`?snow=0`、减少动效、`/admin` 时都没有拖尾；标签页隐藏时跟着飘雪一起停。
 - 纯逻辑在 `src/lib/snowTrail.ts`，有测试：按移动距离生成，每走 24px 一片（距离跨事件累计，慢慢移和快速甩每像素一样多），
-  一次 pointermove 最多 3 片（跳跃不会画出一条线），同时最多 24 片、超出先丢最老的；每片活 0.8–1.4 秒，
+  一次 pointermove 最多 3 片（跳跃不会画出一条线），同时最多 24 片、满了就先不生成新的（不删老的，否则快速甩动时最老的那几片才淡到七成就被直接掐掉，尾巴会闪一下）；每片活 0.8–1.4 秒，
   半径 0.7–1.8px（比飘雪的 0.8–2.4 略小），下落 18–34px/s、带一点横向摆动，0.08 秒淡入后线性淡出。指针不动就不生成。
   颜色和透明度上限同飘雪（深色白、浅色 slate）。
 - 只给真鼠标：`(hover: hover) and (pointer: fine)` 匹配时才在 window 上挂 passive 的 `pointermove`，并且只认
-  `pointerType === 'mouse'`；媒体查询变化时重新判断（实测切到手机模拟后不再生成，切回后恢复）。触屏和笔不生成。
+  `pointerType === 'mouse'`；媒体查询变化时重新判断（实测切到手机模拟后不再生成，切回后恢复）。这条过滤抽成了 `trailsFor(pointerType, 是否在别的画布上)`，有测试。触屏和笔不生成。
 - 不碍输入：画布仍是 `pointer-events: none`，不改任何 cursor 样式，监听器都是 passive、不 `preventDefault`。
   指针在别的 `<canvas>` 上时（Playground 的水晶球、落沙、文字漩涡）不生成：那些画布自己在画粒子、接拖拽，
   再叠一层雪花会乱；水晶球拖动时用了 pointer capture，整段拖动的 target 都是它的画布。指针移出窗口再回来时重新起算，

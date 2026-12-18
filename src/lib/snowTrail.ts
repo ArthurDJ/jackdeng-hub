@@ -13,7 +13,7 @@
 export const TRAIL = {
   /** px of pointer travel per flake. */
   spacing: 24,
-  /** Live trail flakes at most; the oldest go first. */
+  /** Live trail flakes at most. At the cap new ones are skipped, so every flake fades out in full. */
   cap: 24,
   /** Flakes per pointermove event at most. */
   maxPerMove: 3,
@@ -82,10 +82,27 @@ export function makeTrailFlake(x: number, y: number, rand: Rand = Math.random): 
   }
 }
 
-/** Adds flakes at `points`, dropping the oldest beyond the cap. Mutates `list`. */
+/**
+ * Adds flakes at `points` while there is room under the cap; points beyond it
+ * are skipped. Dropping the oldest instead would cut them off mid-fade (on a
+ * fast flick they are only ~0.3 s into their life), so the far end of the
+ * trail would blink out. Mutates `list`.
+ */
 export function addTrailFlakes(list: TrailFlake[], points: { x: number; y: number }[], rand: Rand = Math.random): void {
-  for (const p of points) list.push(makeTrailFlake(p.x, p.y, rand))
-  if (list.length > TRAIL.cap) list.splice(0, list.length - TRAIL.cap)
+  for (const p of points) {
+    if (list.length >= TRAIL.cap) return
+    list.push(makeTrailFlake(p.x, p.y, rand))
+  }
+}
+
+/**
+ * Whether a pointermove may drop flakes: only a mouse (touch and pen get
+ * nothing), and not while it is over another canvas, such as the Playground's
+ * snow globe, falling sand or text vortex, which draw their own particles and
+ * take drags.
+ */
+export function trailsFor(pointerType: string, targetIsCanvas: boolean): boolean {
+  return pointerType === 'mouse' && !targetIsCanvas
 }
 
 /** Advances every flake by `dt` seconds and removes the ones whose life is over. Mutates `list`. */

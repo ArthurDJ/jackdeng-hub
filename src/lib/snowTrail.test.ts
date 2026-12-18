@@ -6,6 +6,7 @@ import {
   makeTrailFlake,
   stepTrail,
   trailAlpha,
+  trailsFor,
   type Emitter,
   type TrailFlake,
 } from './snowTrail'
@@ -70,13 +71,45 @@ describe('emitAlong', () => {
 })
 
 describe('addTrailFlakes', () => {
-  it('keeps at most the cap, dropping the oldest', () => {
+  it('stops at the cap and skips new points, so no flake is cut off mid-fade', () => {
     const list: TrailFlake[] = []
     for (let i = 0; i < TRAIL.cap + 10; i++) addTrailFlakes(list, [{ x: i * 100, y: 0 }], half)
     expect(list.length).toBe(TRAIL.cap)
-    // The newest survive: the last one added sat at x = (cap + 9) * 100.
-    expect(list[list.length - 1].x).toBe((TRAIL.cap + 9) * 100)
-    expect(list[0].x).toBe(10 * 100)
+    // The first cap flakes are all still there; the later points were skipped.
+    expect(list[0].x).toBe(0)
+    expect(list[list.length - 1].x).toBe((TRAIL.cap - 1) * 100)
+  })
+
+  it('fills only the room left when one move brings several points', () => {
+    const list: TrailFlake[] = []
+    for (let i = 0; i < TRAIL.cap - 1; i++) addTrailFlakes(list, [{ x: i, y: 0 }], half)
+    addTrailFlakes(list, [{ x: 500, y: 0 }, { x: 600, y: 0 }, { x: 700, y: 0 }], half)
+    expect(list.length).toBe(TRAIL.cap)
+    expect(list[list.length - 1].x).toBe(500)
+  })
+
+  it('takes new flakes again once old ones have faded', () => {
+    const list: TrailFlake[] = []
+    for (let i = 0; i < TRAIL.cap; i++) addTrailFlakes(list, [{ x: i, y: 0 }], half)
+    stepTrail(list, TRAIL.lifeMax)
+    expect(list.length).toBe(0)
+    addTrailFlakes(list, [{ x: 1, y: 1 }], half)
+    expect(list.length).toBe(1)
+  })
+})
+
+describe('trailsFor', () => {
+  it('lets only a mouse drop flakes', () => {
+    expect(trailsFor('mouse', false)).toBe(true)
+    expect(trailsFor('touch', false)).toBe(false)
+    expect(trailsFor('pen', false)).toBe(false)
+    expect(trailsFor('', false)).toBe(false)
+  })
+
+  it('drops none while the pointer is over another canvas', () => {
+    expect(trailsFor('mouse', true)).toBe(false)
+    expect(trailsFor('touch', true)).toBe(false)
+    expect(trailsFor('pen', true)).toBe(false)
   })
 })
 

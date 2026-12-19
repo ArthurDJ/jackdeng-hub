@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { snowFlakeCount } from '@/lib/snowSeason'
+import { snowFlakeCount, snowFrameDue } from '@/lib/snowSeason'
 import { addTrailFlakes, emitAlong, flakeSegments, stepTrail, trailAlpha, trailSwayX, trailsFor, type Emitter, type TrailFlake } from '@/lib/snowTrail'
 
 /**
@@ -26,9 +26,6 @@ const PALETTE = {
   dark: { rgb: '255, 255, 255', min: 0.22, max: 0.6 },
   light: { rgb: '100, 116, 139', min: 0.24, max: 0.52 },
 } as const
-
-/** ~30 fps: plenty for slow drifting flakes, half the work of 60. */
-const FRAME_MS = 1000 / 30 - 2
 
 function makeFlake(w: number, h: number, anywhere: boolean): Flake {
   const r = 0.8 + Math.random() * 1.6 // 0.8–2.4 CSS px
@@ -111,7 +108,11 @@ export function Snowfall() {
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      if (now - drawn < FRAME_MS) return
+      // At most ~60 a second, on whole display frames (snowFrameDue).
+      if (!snowFrameDue(now - drawn)) return
+      // Time-based, so speeds don't depend on the frame rate. The clamp only
+      // matters after a stall (a busy main thread, a slow first frame): the
+      // flakes move at most 0.1 s worth instead of jumping.
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
       drawn = now

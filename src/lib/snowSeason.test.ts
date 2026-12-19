@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  SNOW_FRAME_MS,
+  snowFrameDue,
   isSnowSeason,
   parseSnowOverride,
   resolveSnow,
@@ -128,5 +130,54 @@ describe('snowFlakeCount', () => {
     expect(snowFlakeCount(2560, 1440)).toBe(48)
     expect(snowFlakeCount(200, 200)).toBe(8)
     expect(snowFlakeCount(0, 0)).toBe(8)
+  })
+})
+
+describe('snowFrameDue', () => {
+  /** Runs the loop's pacing over `seconds` of a `hz` display; returns draws per second and the gaps seen. */
+  function pace(hz: number, seconds = 10, jitter: (i: number) => number = () => 0) {
+    let drawn = -Infinity
+    let draws = 0
+    const gaps = new Set<string>()
+    const ticks = Math.round(hz * seconds)
+    for (let i = 0; i < ticks; i++) {
+      const now = (i * 1000) / hz + jitter(i)
+      if (!snowFrameDue(now - drawn)) continue
+      if (draws) gaps.add((now - drawn).toFixed(2))
+      drawn = now
+      draws++
+    }
+    return { fps: draws / seconds, gaps }
+  }
+
+  it.each([
+    [60, 60],
+    [75, 37.5],
+    [90, 45],
+    [100, 50],
+    [120, 60],
+    [144, 48],
+    [165, 55],
+    [240, 60],
+  ])('a %i Hz display draws %d frames a second', (hz, fps) => {
+    expect(pace(hz).fps).toBeCloseTo(fps, 0)
+  })
+
+  it('never draws more than 60 a second on fast displays', () => {
+    for (const hz of [120, 144, 165, 240, 360]) expect(pace(hz).fps).toBeLessThanOrEqual(60.5)
+  })
+
+  it('keeps an even cadence: one gap length per display rate', () => {
+    for (const hz of [60, 100, 120, 144, 165, 240]) expect(pace(hz).gaps.size).toBe(1)
+  })
+
+  it('still draws every frame on 60 Hz when ticks land up to 1.5 ms early or late', () => {
+    expect(pace(60, 10, (i) => (i % 2 ? 0.75 : -0.75)).fps).toBe(60)
+    expect(pace(120, 10, (i) => (i % 2 ? 0.75 : -0.75)).fps).toBeCloseTo(60, 0)
+  })
+
+  it('sits under a 60 Hz frame', () => {
+    expect(SNOW_FRAME_MS).toBeLessThan(1000 / 60)
+    expect(SNOW_FRAME_MS).toBeGreaterThan(1000 / 72)
   })
 })

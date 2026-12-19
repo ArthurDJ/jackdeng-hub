@@ -87,3 +87,23 @@ export function snowFlakeCount(width: number, height: number): number {
   const n = Math.round((Math.max(0, width) * Math.max(0, height)) / 28_000)
   return Math.min(48, Math.max(8, n))
 }
+
+/**
+ * Frame pacing for the snowfall loop: at most about 60 frames a second,
+ * always on whole display frames. A requestAnimationFrame tick draws when at
+ * least `SNOW_FRAME_MS` has passed since the last drawn one.
+ *
+ * The threshold sits 2 ms under 1000/60 so a tick whose timestamp lands a
+ * hair early still counts, and so the loop settles on an even cadence of
+ * every 1st, 2nd or 3rd vsync rather than a mix: 60, 120 and 240 Hz draw 60
+ * a second, 100 Hz 50, 144 Hz 48, 165 Hz 55, 75 Hz 37.5. A "next due time"
+ * accumulator would average 60 everywhere but alternate gaps (10/20 ms on
+ * 100 Hz), which reads as judder on slowly falling flakes. Waiting for a
+ * full 1000/60 instead would halve 60 Hz screens whenever a tick came early.
+ * Motion is time-based (dt), so the rate changes smoothness, not speed.
+ */
+export const SNOW_FRAME_MS = 1000 / 60 - 2
+
+export function snowFrameDue(sinceLastDraw: number): boolean {
+  return sinceLastDraw >= SNOW_FRAME_MS
+}

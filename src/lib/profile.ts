@@ -61,7 +61,7 @@ export const SKILLS = [
 export const TIMELINE = [
   {
     year: { en: '01/2024 – present', zh: '01/2024 – 至今' },
-    role: { en: 'Software Engineer, Backend (official title: ERP Specialist)', zh: '后端软件工程师（正式职称：ERP 专员）' },
+    role: { en: 'Software Engineer, Backend', zh: '后端软件工程师' },
     place: 'Value Windows & Doors',
     location: 'Duarte, CA',
     summary: {

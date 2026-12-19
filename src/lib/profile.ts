@@ -53,35 +53,45 @@ export const SKILLS = [
 ]
 
 // `location` is printed on the résumé only. `summary` is the one line the home
-// page shows per role; About, the résumé and the printed home page show every
-// bullet. A summary only compresses its bullets — no new claims, and the same
-// numbers in the same words — so change it whenever a bullet changes.
+// page shows per role; About and the printed home page show every bullet. The
+// résumé shows every bullet too, unless the role has `resumeBullets`: indexes
+// into `bullets` (same order in both languages) for the subset that keeps the
+// PDF to one page. A summary only compresses its bullets — no new claims, and
+// the same numbers in the same words — so change it whenever a bullet changes.
 export const TIMELINE = [
   {
     year: { en: '01/2024 – present', zh: '01/2024 – 至今' },
-    role: { en: 'ERP Specialist — Software Engineering (Backend & Data)', zh: 'ERP 专员 — 软件工程（后端与数据）' },
+    role: { en: 'Software Engineer, Backend (official title: ERP Specialist)', zh: '后端软件工程师（正式职称：ERP 专员）' },
     place: 'Value Windows & Doors',
     location: 'Duarte, CA',
     summary: {
-      en: 'Built three .NET apps on the company ERP, two open to customers; moved core documents to NetSuite; own 60+ dbt models on Databricks.',
-      zh: '做了三个接公司 ERP 的 .NET 应用，两个已对客户开放；核心单据迁到 NetSuite；负责 60 多个 dbt 模型。',
+      en: 'Sole engineer on three production .NET 10 systems used by 30+ staff and ~200 customers; NetSuite integration replaced ~80% of manual work.',
+      zh: '独立开发三个 .NET 10 生产系统，供 30 余名员工和约 200 家客户使用；NetSuite 集成替代约 80% 人工作业。',
     },
     bullets: {
       en: [
-        'Built and run three .NET 10 apps on the ERP: a data hub six departments use, and two portals open to customers.',
-        'Rebuilt the data hub as one system and cut over in 7 days; it flags discrepancies daily and blocks duplicate orders.',
-        'Moved core documents (orders, POs, receipts, items) from the legacy ERP to NetSuite in four months, in C#/Python.',
-        'Helped build a Databricks + dbt platform; in 2026 took over its NetSuite purchasing domain: 60+ dbt models.',
-        'Built a Vue component library shared by three web products, and an AI plug-in for the IT team with 25 skills.',
+        'Designed and built three production systems on .NET 10 / ASP.NET Core as the sole engineer, from architecture and data model to deployment and operations: an internal data hub (66 pages, 65 API modules) used by 30+ staff, and two B2B customer portals serving ~200 customers.',
+        'Built the integration layer between NetSuite (SuiteQL) and SQL Server: scheduled sync jobs with run locking, daily cross-system reconciliation and pre-submit duplicate-order checks, replacing ~150 hours a month of manual work (~80%).',
+        'Rebuilt three legacy services as one system and cut over in 7 days; shipped 540+ production releases through a deploy pipeline that backs up, smoke-tests and rolls back automatically on failure.',
+        'Implemented authentication and security for the customer portals: in-house auth and sessions, two-factor sign-in, per-customer data isolation and login rate limiting; migrated legacy password hashes verified against RFC 7914 test vectors.',
+        'Maintained 9,000+ automated tests across the three systems, including integration tests against SQL Server and a visual-regression check that compares 15,000+ rendered elements before each CSS release.',
+        'Wrote the C# and Python migration and sync tooling that moved ~300K core ERP records (orders, receipts, fulfillments, item master) to NetSuite in four months.',
+        'Built a versioned Vue 3 component library (46 components) shared by three web products, and an AI plug-in with 25 skills for the IT team.',
+        'Supported colleagues on the Databricks + dbt data platform and the CRM system; built 60+ dbt models for the purchasing and supply-chain domain.',
       ],
       zh: [
-        '搭了三个接公司 ERP 的 .NET 10 应用并负责维护：六个部门在用的数据中台，和两个已对客户开放的门户。',
-        '把数据中台从三个旧服务重建成一个系统，7 天完成切换；每天自动出差异报告，重复订单提交前就拦下。',
-        '用 C# 和 Python 写脚本，四个月把核心单据（销售单、采购单、收货、物料）从旧 ERP 迁到 NetSuite。',
-        '参与设计 Databricks + dbt 数据平台并搭了其中一部分；2026 年起负责其中 NetSuite 的采购和供应链（60 多个 dbt 模型）。',
-        '做了一套给三个 Web 产品共用的 Vue 组件库；还给 IT 团队做了一个 AI 插件，25 个 skill 管数据结构和排障。',
+        '作为唯一工程师，从架构、数据模型到部署运维，独立设计并开发三个基于 .NET 10 / ASP.NET Core 的生产系统：30 余名员工使用的内部数据中台（66 个页面、65 个 API 模块），以及服务约 200 家客户的两个 B2B 门户。',
+        '搭建 NetSuite（SuiteQL）与 SQL Server 之间的集成层：带运行锁的定时同步任务、每日跨系统对账、提交前重复下单校验，替代每月约 150 小时的人工作业（约 80%）。',
+        '将三个旧服务重构为一个系统，7 天完成切换；通过自动备份、冒烟测试、失败自动回滚的部署流水线，累计发布 540 余个生产版本。',
+        '为客户门户实现认证与安全：自建认证与会话管理、双因素登录、按客户隔离数据、登录限流；迁移旧系统密码哈希并用 RFC 7914 测试向量校验。',
+        '维护三个系统共 9,000 余项自动化测试，包括针对 SQL Server 的集成测试，以及每次 CSS 发布前比对 15,000 余个页面元素的视觉回归检查。',
+        '用 C# 和 Python 编写迁移与同步工具，四个月内将约 30 万条核心 ERP 数据（订单、收货、发货、物料主数据）迁移至 NetSuite。',
+        '开发三个 Web 产品共用、带版本管理的 Vue 3 组件库（46 个组件），以及包含 25 个 skill 的 IT 团队 AI 插件。',
+        '协助同事建设 Databricks + dbt 数据平台和 CRM 系统；开发采购与供应链域的 60 余个 dbt 模型。',
       ],
     },
+    // The four that fit the one-page résumé: the systems, integration, delivery, security.
+    resumeBullets: [0, 1, 2, 3],
     tech: ['C#', '.NET', 'ASP.NET Core', 'NetSuite', 'Databricks', 'dbt', 'Python', 'React', 'Vue'],
   },
   {
@@ -90,19 +100,19 @@ export const TIMELINE = [
     place: 'APEXUS-TECH',
     location: 'New Brunswick, NJ',
     summary: {
-      en: 'Built Python + MySQL market-data services, ETL pipelines (40% more efficient batch processing) and a strategy-analysis visualization tool.',
-      zh: '用 Python + MySQL 写行情数据服务和 ETL 管道，批处理效率提升 40%；还做了一个策略分析的可视化工具。',
+      en: 'Built Python + MySQL market-data services and a strategy visualization tool; ETL pipelines improved batch-processing efficiency by 40%.',
+      zh: '使用 Python + MySQL 开发行情数据服务和 ETL 管道，批处理效率提升 40%；并开发策略分析可视化工具。',
     },
     bullets: {
       en: [
-        'Built a data-visualization tool that made quantitative strategy analysis simpler for the operations desk, so decisions came faster.',
-        'Wrote Python + MySQL backend services that pulled in and stored financial-market data automatically, so analyses stayed up to date.',
-        'Designed ETL pipelines that lifted batch-processing efficiency by 40%, and built internal monitoring dashboards with the product team.',
+        'Built a data-visualization tool that streamlined quantitative strategy analysis for the operations desk.',
+        'Developed Python + MySQL backend services that ingest and store financial-market data automatically.',
+        'Designed ETL pipelines that improved batch-processing efficiency by 40%, and built internal monitoring dashboards with the product team.',
       ],
       zh: [
-        '开发了一个数据可视化工具，运营部门做量化策略分析更省事，决策也更快。',
-        '用 Python + MySQL 写后端服务，自动接入并存储金融市场数据，分析用的数据一直是最新的。',
-        '设计 ETL 管道，批处理效率提升 40%；和产品团队一起做了内部监控看板。',
+        '为运营部门开发数据可视化工具，简化量化策略分析流程。',
+        '使用 Python + MySQL 开发后端服务，自动采集并存储金融市场数据。',
+        '设计 ETL 管道，批处理效率提升 40%；与产品团队合作搭建内部监控看板。',
       ],
     },
     tech: ['Python', 'MySQL', 'ETL', 'JavaScript', 'HTML/CSS'],
@@ -118,10 +128,10 @@ export const TIMELINE = [
     },
     bullets: {
       en: [
-        'Tutored students in the graduate data warehousing and SQL course (ALY6030) on SQL performance tuning, indexing strategies and reading execution plans.',
+        'Tutored graduate students in Data Warehousing & SQL (ALY6030) on query performance tuning, indexing strategy and execution-plan analysis.',
       ],
       zh: [
-        '研究生数据仓库与 SQL 课程（ALY6030）的助教，带学生做 SQL 性能调优、设计索引策略、分析执行计划。',
+        '担任研究生课程《数据仓库与 SQL》（ALY6030）助教，指导学生进行 SQL 性能调优、索引设计与执行计划分析。',
       ],
     },
     tech: ['SQL', 'Data Warehousing'],

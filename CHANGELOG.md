@@ -14,7 +14,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed — LinkedIn 地址、定位语、现职职称（#201）
 
-所有者定的三处个人信息修正。未写库，不需要迁移。
+所有者定的个人信息修正。未写库，不需要迁移。
 
 - LinkedIn 旧地址 `linkedin.com/in/jie-deng-linkdin` 已经 404，`PROFILE_LINKS` 改成 `https://www.linkedin.com/in/jie-jack-deng`。
   首页和 About 的按钮、Person JSON-LD 的 `sameAs`、打印页联系方式、简历联系行都读这一处，仓库里没有别的地方写这个地址。
@@ -22,10 +22,19 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   「软件工程师 · 专注后端与数据」（`home.title`、`about.subtitle`）。首页 hero 和 `<title>`、About 副标题、OG / Twitter 卡片、
   layout 的兜底分享卡、Person JSON-LD 的 `description` 都跟着变；首页 meta description 里的「full-stack engineer」/「全栈工程师」一起改。
   JSON-LD 仍然不写 `jobTitle`，理由见 `personJsonLd` 的注释。
-- Value Windows & Doors 的职称改成人事上的正式职称：`ERP Specialist — Software Engineering (Backend & Data)`，
-  中文 `ERP 专员 — 软件工程（后端与数据）`；要点不变。
-- `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本（Windows 上的 Chrome）。新旧 PDF 的文字比对只差 LinkedIn 和职称两行，
-  仍然一页，没有电话号码。
+- Value Windows & Doors 的职位先写实际职能，括号里注明人事上的正式职称：`Software Engineer, Backend (official title: ERP Specialist)`，
+  中文 `后端软件工程师（正式职称：ERP 专员）`。
+
+### Changed — 经历改写，简历只印部分要点（#201）
+
+- Value Windows & Doors 的 summary 和要点按所有者批准的稿子重写，中英文逐字照稿：每条先写工程动作和技术对象（架构、集成层、部署流水线、
+  认证与安全、测试），业务结果放在句尾；数字是所有者给的（30 余名员工、约 200 家客户、每月约 150 小时、约 30 万条）和年度总结里的。
+  要点从 5 条变成 8 条；Databricks + dbt 平台和 CRM 系统写成「协助同事」，不再写参与设计。
+- APEXUS-TECH 三条要点和 Northeastern 助教一条改成同样的书面写法，事实不变；APEXUS 的 summary 跟着改，40% 用和要点相同的说法。
+- 简历放不下 8 条：`TIMELINE` 的职位可以带 `resumeBullets`（`bullets` 的下标），简历只印选中的几条，没有这个字段的职位照旧印全部。
+  Value Windows & Doors 选前 4 条，网站仍显示全部 8 条，选中的这几条和网站逐字相同。选取逻辑是 `scripts/lib/resume.ts` 的 `resumeBullets()`，
+  下标越界直接报错；`resume.test.ts` 加了 5 个用例，核对 HTML 里恰好是选中的要点。
+- `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本（Windows 上的 Chrome），仍然一页，没有电话号码。
 - 博客分类 `full-stack`（「全栈」）没有动，它是内容分类，不是职称。学历日期也没动，等所有者确认。
 
 ---

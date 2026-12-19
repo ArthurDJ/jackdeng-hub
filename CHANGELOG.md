@@ -10,6 +10,37 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.57.5] — 2026-12-18
+
+### Fixed — LinkedIn 地址、定位语、现职职称（#201）
+
+所有者定的个人信息修正。未写库，不需要迁移。
+
+- LinkedIn 旧地址 `linkedin.com/in/jie-deng-linkdin` 已经 404，`PROFILE_LINKS` 改成 `https://www.linkedin.com/in/jie-jack-deng`。
+  首页和 About 的按钮、Person JSON-LD 的 `sameAs`、打印页联系方式、简历联系行都读这一处，仓库里没有别的地方写这个地址。
+- 定位语「Full-Stack Engineer · Backend & Data」/「全栈工程师 · 专注后端与数据」改为「Software Engineer · Backend & Data」/
+  「软件工程师 · 专注后端与数据」（`home.title`、`about.subtitle`）。首页 hero 和 `<title>`、About 副标题、OG / Twitter 卡片、
+  layout 的兜底分享卡、Person JSON-LD 的 `description` 都跟着变；首页 meta description 里的「full-stack engineer」/「全栈工程师」一起改。
+  JSON-LD 仍然不写 `jobTitle`，理由见 `personJsonLd` 的注释。
+- Value Windows & Doors 的职位先写实际职能，括号里注明人事上的正式职称：`Software Engineer, Backend (official title: ERP Specialist)`，
+  中文 `后端软件工程师（正式职称：ERP 专员）`。
+
+### Changed — 经历改写，简历只印部分要点（#201）
+
+- Value Windows & Doors 的 summary 和要点按所有者批准的稿子重写，中英文逐字照稿：每条先写工程动作和技术对象（架构、集成层、部署流水线、
+  认证与安全、测试），业务结果放在句尾；数字是所有者给的（30 余名员工、约 200 家客户、每月约 150 小时、约 30 万条）和年度总结里的。
+  要点从 5 条变成 8 条；Databricks + dbt 平台和 CRM 系统写成「协助同事」，不再写参与设计。
+- 首页简介（`home.intro`）和 About 第二段（`about.bio2`）原来说参与设计了 Databricks + dbt 平台、搭了其中一部分。所有者确认平台是同事搭的，
+  他协助并开发了采购与供应链的模型，两处中英文都按这个改，另外写明三个 .NET 应用是他独立开发的。
+- APEXUS-TECH 三条要点和 Northeastern 助教一条改成同样的书面写法，事实不变；APEXUS 的 summary 跟着改，40% 用和要点相同的说法。
+- 简历放不下 8 条：`TIMELINE` 的职位可以带 `resumeBullets`（`bullets` 的下标），简历只印选中的几条，没有这个字段的职位照旧印全部。
+  Value Windows & Doors 选前 4 条，网站仍显示全部 8 条，选中的这几条和网站逐字相同。选取逻辑是 `scripts/lib/resume.ts` 的 `resumeBullets()`，
+  下标越界直接报错；`resume.test.ts` 加了 5 个用例，核对 HTML 里恰好是选中的要点。
+- `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本（Windows 上的 Chrome），仍然一页，没有电话号码。
+- 博客分类 `full-stack`（「全栈」）没有动，它是内容分类，不是职称。学历日期也没动，等所有者确认。
+
+---
+
 ## [1.57.4] — 2026-12-18
 
 ### Changed — 飘雪（和鼠标拖尾）改成最多约 60 帧（#200）
@@ -25,6 +56,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - 实测（544×962 的视口、19 片雪，用合成的时间戳驱动循环；预览窗格在后台，真实 rAF 只有每秒几次）：
   线上 60/100/144Hz 每秒画 30/25/28.9 帧，改后 60/50/48.1 帧；循环的 JS 时间每秒约 0.1–0.5ms，改后约 0.2–0.9ms。
   GPU 合成的开销没有测。
+
+---
 
 ## [1.57.3] — 2026-12-18
 

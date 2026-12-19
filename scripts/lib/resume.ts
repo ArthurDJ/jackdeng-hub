@@ -67,6 +67,23 @@ export const RESUME_PROJECTS = [
   },
 ]
 
+/**
+ * The English bullets a role prints on the résumé: the ones its
+ * `resumeBullets` picks, in that order, or all of them when it picks none.
+ */
+export function resumeBullets(job: {
+  bullets: { en: readonly string[] }
+  resumeBullets?: readonly number[]
+}): string[] {
+  const all = job.bullets.en
+  if (!job.resumeBullets) return [...all]
+  return job.resumeBullets.map((i) => {
+    const b = all[i]
+    if (b === undefined) throw new Error(`resumeBullets: no bullet ${i} (there are ${all.length})`)
+    return b
+  })
+}
+
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -86,11 +103,11 @@ export function renderResumeHtml(): string {
   ).join('')
 
   const experience = TIMELINE.map(
-    ({ role, place, location, year, bullets }) => `
+    (job) => `
       <div class="entry">
-        <div class="row"><span><b>${esc(place)}</b></span><span>${esc(location)}</span></div>
-        <div class="row sub"><span>${esc(role.en)}</span><span>${esc(year.en.replace('present', 'Present'))}</span></div>
-        <ul>${bullets.en.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+        <div class="row"><span><b>${esc(job.place)}</b></span><span>${esc(job.location)}</span></div>
+        <div class="row sub"><span>${esc(job.role.en)}</span><span>${esc(job.year.en.replace('present', 'Present'))}</span></div>
+        <ul>${resumeBullets(job).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
       </div>`,
   ).join('')
 

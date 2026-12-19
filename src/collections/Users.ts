@@ -1,8 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { appendSetCookie, clearEditorHintCookie, editorHintCookie } from '../lib/editorHint'
 
-/** Seconds a login lasts; the footer's admin-link hint lasts as long. */
-const TOKEN_EXPIRATION = 2592000
+/**
+ * Seconds a login lasts; the footer's admin-link hint lasts as long. Seven
+ * days, down from thirty: the admin is one person, and a stolen or forgotten
+ * session on another machine stays useful for a week at most. Payload's admin
+ * UI refreshes the token near expiry when there was recent activity, so an
+ * editor in the middle of work is not logged out.
+ */
+const TOKEN_EXPIRATION = 604800
 
 export const Users: CollectionConfig = {
   slug: 'users',

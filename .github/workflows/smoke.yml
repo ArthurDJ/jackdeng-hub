@@ -52,7 +52,7 @@ jobs:
     steps:
       # For a deployment, the commit that was deployed, so the checks match
       # the code under test.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The checks live in scripts/smoke.py so CI can run them on a local
       # build before merge; see that file for what each one guards against.
       - name: Smoke-test production

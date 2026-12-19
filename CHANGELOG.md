@@ -10,6 +10,61 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.57.7] — 2026-12-18
+
+一份只读安全体检（2026-12-18）里的五条，一个 PR 收掉（#206）。未写库，不需要迁移。
+
+### Security — CSRF 来源白名单写死在配置里
+
+- `src/payload.config.ts` 加 `csrf: ['https://www.jackdeng.cc', 'https://jackdeng.cc']`。原来没有这一项，白名单只靠 Payload
+  把 `serverURL`（即 `NEXT_PUBLIC_SERVER_URL`）追加进去；这个变量缺了，列表就是空的。Payload 3.97 的 `extractJWT`
+  （`node_modules/payload/dist/auth/extractJWT.js`）在列表为空时不查来源，任何站点带着管理员 cookie 发来的请求都算登录。
+  列表非空时：`Origin` 不在列表里，cookie 不算数；没有 `Origin` 的请求要 `Sec-Fetch-Site` 是 same-origin / same-site / none。
+- 生产的 `NEXT_PUBLIC_SERVER_URL` 是 `https://www.jackdeng.cc`，所以线上原本就有检查，这次只是不再依赖环境变量，
+  并多放行 apex（apex 307 到 www）。Payload 仍会追加 `serverURL`（`dist/config/sanitize.js`），CI 构建用的
+  `http://localhost:3000` 和本地设了这个值的 `next dev` 都靠它，没有在代码里写 localhost。
+- `cors` 不设，保持 Payload 默认的空列表：`headersWithCors` 不发 `Access-Control-Allow-Origin`，别的站读不到 API 响应。
+  站点和后台都从自己的域名调 API，不需要跨域。
+- 本地 `next start` 验过：`Origin: https://evil.example` 用假账号 POST `/api/users/login` 得到 401，没有 `Set-Cookie`，
+  也没有 `Access-Control-Allow-Origin`。直接调 Payload 的 `extractJWT`：新列表下 evil 来源、跨站无 Origin、curl 式无 Origin
+  都拿不到 token，www 来源拿得到；空列表下 evil 来源拿得到（就是原来的漏洞形状）。
+
+### Security — 后台登录有效期从 30 天改成 7 天
+
+- `Users.ts` 的 `TOKEN_EXPIRATION` 从 2592000 改为 604800。页脚的后台入口标记 `jd-editor` 跟着登录走，同样变成 7 天。
+  Payload 后台在快到期且最近有操作时会自动续期，正在用的时候不会被登出。`editorHint.test.ts` 的示例值跟着改，没有别的代码或文档依赖 30 天。
+
+### Security — 依赖公告：ws、dompurify、semver
+
+- ws 8.21.3 → 8.23.2（`payload` 的依赖，GHSA-37g9-w4hg-h9qr，high）；dompurify 3.4.17 → 3.5.1（`monaco-editor`，只进后台，
+  GHSA-qm7q-q8h9-jg8q、GHSA-hrxw-jjj6-2g2j，high），override 下限从 `^3.4.17` 提到 `^3.5.1`，免得回落到有漏洞的 3.4.x；
+  semver 6.3.1 → 6.3.2（eslint 和 babel 下的五份，只在开发依赖里，GHSA-rfgr-cjwv-66j6，moderate）。
+- 照 CLAUDE.md 的做法从 main 的 lockfile 出发，只删这 7 个条目再 `npm install --before=2026-12-11`（只取发布满 7 天的版本，
+  所以 ws 停在 8.23.2，没取 12-16 的 8.23.3 和 12-18 的 8.23.4）。一遍装回，`npm ls ws dompurify semver` 都在。
+  32 个直接依赖的解析版本和 main 逐个相同。
+- `npm audit`：13 条（1 critical / 5 high / 7 moderate）→ 9 条（1 critical / 3 high / 5 moderate）；`--omit=dev`：11 条（5 high / 6 moderate）→ 8 条（3 high / 5 moderate）。
+  剩下的：happy-dom（经 `@lexical/headless`，修法是降到 `@payloadcms/richtext-lexical` 3.78.0，不做；#152 已记录本站不加载这条路径）、
+  drizzle-kit / `@esbuild-kit/*` / esbuild（db-postgres 带的迁移工具，上游没有修复）、cross-spawn（eslint 带的，只在 Windows 上起作用，
+  不在这次范围里，Dependabot 已开 #205 单独升）。
+- 和 Dependabot 的 #203（dompurify 3.5.1）、#204（ws 8.23.4）重叠，这个 PR 合并后那两个可以关掉。
+
+### Security — GitHub Actions 固定到 commit SHA，备份用的 postgres 镜像固定到 digest
+
+- `ci.yml`、`smoke.yml`、`backup.yml` 的 action 写成 `@<完整 SHA> # vX.Y.Z`：checkout v7.0.1、setup-node v7.2.0、upload-artifact v7.0.2，
+  都和原来的 `v7` 指向同一个提交，行为不变。tag 被挪走也换不了要跑的代码；Dependabot 的 github-actions 更新会一起改 SHA 和注释。
+- `backup.yml` 的 `postgres:$major` 会拿到 `BACKUP_DATABASE_URI`，原来按标签拉。主版本要运行时才知道，所以改成按主版本列出
+  固定 digest：17 → `postgres:17.12@sha256:aeac2e34…`（生产库现在是 17.6），18 → `postgres:18.7@sha256:d1c808ec…`，
+  其他主版本直接失败并提示去加 digest，不回落到未固定的标签。digest 是官方镜像的多架构 index digest，2026-12-18 从 Docker Hub
+  registry 查的。Dependabot 读不到 shell 里的镜像，刷新方法写在 workflow 注释里；`dependabot.yml` 也加了说明。
+- CI 里一次性数据库的 `postgres:16` 服务镜像没固定：它不接触生产、不拿 secret。
+- 本机没有 actionlint 和 docker：用 js-yaml 解析了四个 YAML 文件，`bash -n` 检查了 backup 的每个 `run`，并模拟了 17 / 18 / 16 三个主版本的选择分支。
+
+### Fixed — 过时注释
+
+- `payload.config.ts` 的邮件适配器注释还写着「admin uses Google OAuth only」，后台其实是 Payload 自带的邮箱密码登录，改正。
+
+---
+
 ## [1.57.6] — 2026-12-18
 
 ### Changed — 现职去掉括号里的正式职称（#202）

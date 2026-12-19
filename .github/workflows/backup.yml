@@ -51,6 +51,19 @@ jobs:
       # update on the runner's Ubuntu mirror until it was cancelled. pg_dump
       # runs from the official postgres image of the same major version, and
       # age is the upstream release binary, checked against a pinned digest.
+      #
+      # The image is pinned by digest, not pulled by tag: it is handed the
+      # database credentials, so a tag moved to a different image would run
+      # that image with them. The server's major is only known at run time, so
+      # each major Supabase may run has its own digest below (the multi-arch
+      # index digest of the official image; the tag in front is documentation,
+      # docker uses the digest). An unlisted major fails the run instead of
+      # falling back to an unpinned tag. Production is on 17 (2026-12-18).
+      # To add or refresh one, take docker-content-digest from:
+      #   docker buildx imagetools inspect postgres:<major>
+      # or the registry: HEAD https://registry-1.docker.io/v2/library/postgres/manifests/<major>
+      # with Accept: application/vnd.oci.image.index.v1+json. Dependabot does
+      # not update these.
       - name: Get pg_dump for the server's version, and age
         env:
           BACKUP_DATABASE_URI: ${{ secrets.BACKUP_DATABASE_URI }}
@@ -58,8 +71,13 @@ jobs:
           set -euo pipefail
           major=$(psql "$BACKUP_DATABASE_URI" -tAc 'show server_version_num' | cut -c1-2)
           echo "server major version: $major"
-          docker pull -q "postgres:$major"
-          echo "PG_IMAGE=postgres:$major" >> "$GITHUB_ENV"
+          case "$major" in
+            17) image='postgres:17.12@sha256:aeac2e34763ea1a47606d94ebee87f87da534d7d0620b29590d63b1754877101' ;;
+            18) image='postgres:18.7@sha256:d1c808ec33bc29f4c3cc461e6fb551b6c3573efa740e807b65834d349df1959d' ;;
+            *) echo "::error::no pinned postgres image for server major $major; add its digest to backup.yml"; exit 1 ;;
+          esac
+          docker pull -q "$image"
+          echo "PG_IMAGE=$image" >> "$GITHUB_ENV"
           curl -fsSL --retry 3 -o age.tar.gz \
             "https://github.com/FiloSottile/age/releases/download/v$AGE_VERSION/age-v$AGE_VERSION-linux-amd64.tar.gz"
           echo "$AGE_SHA256  age.tar.gz" | sha256sum -c -
@@ -99,7 +117,7 @@ jobs:
           [ "$size" -gt 10000 ] || { echo '::error::the encrypted dump is implausibly small'; exit 1; }
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.dump.outputs.file }}
           path: ${{ steps.dump.outputs.file }}

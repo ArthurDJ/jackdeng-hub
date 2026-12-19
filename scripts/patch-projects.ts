@@ -64,11 +64,15 @@ const PATCHES: Patch[] = [
     replaceInLong: {
       en: [
         ['Took part in the architecture design and deployment of the platform.', "Took part in the platform's architecture design and built part of it."],
+        // 2026-12: a colleague built the platform; Jack supports it and built
+        // the purchasing and supply-chain models. The draft says this too.
+        ["Took part in the platform's architecture design and built part of it.", 'Supported colleagues on the platform and built the purchasing and supply-chain models (60+ dbt models).'],
         // The dbt project has no snapshots; the tests are real.
         ['Data-quality tests and snapshots for slowly changing dimensions.', 'Data-quality tests.'],
       ],
       zh: [
         ['参与平台的架构设计与部署。', '参与平台的架构设计，并搭建了其中一部分。'],
+        ['参与平台的架构设计，并搭建了其中一部分。', '协助同事建设平台，开发了其中采购与供应链部分的模型（60 余个 dbt 模型）。'],
         ['数据质量测试，并使用 snapshot 处理缓慢变化维度。', '数据质量测试。'],
       ],
     },

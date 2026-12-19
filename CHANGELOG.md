@@ -30,6 +30,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Value Windows & Doors 的 summary 和要点按所有者批准的稿子重写，中英文逐字照稿：每条先写工程动作和技术对象（架构、集成层、部署流水线、
   认证与安全、测试），业务结果放在句尾；数字是所有者给的（30 余名员工、约 200 家客户、每月约 150 小时、约 30 万条）和年度总结里的。
   要点从 5 条变成 8 条；Databricks + dbt 平台和 CRM 系统写成「协助同事」，不再写参与设计。
+- 首页简介（`home.intro`）和 About 第二段（`about.bio2`）原来说参与设计了 Databricks + dbt 平台、搭了其中一部分。所有者确认平台是同事搭的，
+  他协助并开发了采购与供应链的模型，两处中英文都按这个改，另外写明三个 .NET 应用是他独立开发的。
 - APEXUS-TECH 三条要点和 Northeastern 助教一条改成同样的书面写法，事实不变；APEXUS 的 summary 跟着改，40% 用和要点相同的说法。
 - 简历放不下 8 条：`TIMELINE` 的职位可以带 `resumeBullets`（`bullets` 的下标），简历只印选中的几条，没有这个字段的职位照旧印全部。
   Value Windows & Doors 选前 4 条，网站仍显示全部 8 条，选中的这几条和网站逐字相同。选取逻辑是 `scripts/lib/resume.ts` 的 `resumeBullets()`，

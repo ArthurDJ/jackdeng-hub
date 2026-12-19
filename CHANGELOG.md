@@ -10,6 +10,19 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.57.6] — 2026-12-18
+
+### Changed — 现职去掉括号里的正式职称（#202）
+
+所有者决定。未写库，不需要迁移。
+
+- `TIMELINE` 里 Value Windows & Doors 的职位去掉 #201 加的括号：`Software Engineer, Backend (official title: ERP Specialist)` 改为
+  `Software Engineer, Backend`，中文 `后端软件工程师（正式职称：ERP 专员）` 改为 `后端软件工程师`。首页、About、打印页和简历都读这一处，
+  仓库里没有别的代码、注释或测试写着这个职称。
+- `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本，仍然一页，没有电话号码。
+
+---
+
 ## [1.57.5] — 2026-12-18
 
 ### Fixed — LinkedIn 地址、定位语、现职职称（#201）

@@ -10,6 +10,26 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.57.5] — 2026-12-18
+
+### Fixed — LinkedIn 地址、定位语、现职职称（#201）
+
+所有者定的三处个人信息修正。未写库，不需要迁移。
+
+- LinkedIn 旧地址 `linkedin.com/in/jie-deng-linkdin` 已经 404，`PROFILE_LINKS` 改成 `https://www.linkedin.com/in/jie-jack-deng`。
+  首页和 About 的按钮、Person JSON-LD 的 `sameAs`、打印页联系方式、简历联系行都读这一处，仓库里没有别的地方写这个地址。
+- 定位语「Full-Stack Engineer · Backend & Data」/「全栈工程师 · 专注后端与数据」改为「Software Engineer · Backend & Data」/
+  「软件工程师 · 专注后端与数据」（`home.title`、`about.subtitle`）。首页 hero 和 `<title>`、About 副标题、OG / Twitter 卡片、
+  layout 的兜底分享卡、Person JSON-LD 的 `description` 都跟着变；首页 meta description 里的「full-stack engineer」/「全栈工程师」一起改。
+  JSON-LD 仍然不写 `jobTitle`，理由见 `personJsonLd` 的注释。
+- Value Windows & Doors 的职称改成人事上的正式职称：`ERP Specialist — Software Engineering (Backend & Data)`，
+  中文 `ERP 专员 — 软件工程（后端与数据）`；要点不变。
+- `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本（Windows 上的 Chrome）。新旧 PDF 的文字比对只差 LinkedIn 和职称两行，
+  仍然一页，没有电话号码。
+- 博客分类 `full-stack`（「全栈」）没有动，它是内容分类，不是职称。学历日期也没动，等所有者确认。
+
+---
+
 ## [1.57.4] — 2026-12-18
 
 ### Changed — 飘雪（和鼠标拖尾）改成最多约 60 帧（#200）
@@ -25,6 +45,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - 实测（544×962 的视口、19 片雪，用合成的时间戳驱动循环；预览窗格在后台，真实 rAF 只有每秒几次）：
   线上 60/100/144Hz 每秒画 30/25/28.9 帧，改后 60/50/48.1 帧；循环的 JS 时间每秒约 0.1–0.5ms，改后约 0.2–0.9ms。
   GPU 合成的开销没有测。
+
+---
 
 ## [1.57.3] — 2026-12-18
 

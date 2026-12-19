@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.57.4] — 2026-12-18
 
-### Changed — 飘雪（和鼠标拖尾）改成最多约 60 帧（#PR）
+### Changed — 飘雪（和鼠标拖尾）改成最多约 60 帧（#200）
 
 原来飘雪限在约 30 帧，拖尾跟它同一个循环，也是 30 帧。现在改成最多约 60 帧，速度不变（运动按 dt 算）。
 

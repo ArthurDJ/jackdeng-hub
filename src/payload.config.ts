@@ -29,8 +29,27 @@ if (!secret) {
   throw new Error('PAYLOAD_SECRET is not set. Payload signs admin session tokens with it; see .env.example.')
 }
 
+// Origins whose requests may be authenticated by the admin session cookie.
+// Payload 3.97 checks this in extractJWT (node_modules/payload/dist/auth/
+// extractJWT.js): a cookie on a request whose Origin is not listed is
+// ignored, and a request with no Origin needs Sec-Fetch-Site same-origin,
+// same-site or none. An EMPTY list switches the check off and accepts the
+// cookie from any origin, and until this list existed it was filled only by
+// serverURL below — so a deployment without NEXT_PUBLIC_SERVER_URL had no
+// CSRF origin check at all. Payload still appends serverURL to this list
+// (dist/config/sanitize.js), which is how CI's build on http://localhost:3000
+// and a local `next dev` with that URL in its env keep working; no localhost
+// origin is hardcoded here.
+const CSRF_ORIGINS = ['https://www.jackdeng.cc', 'https://jackdeng.cc']
+
 export const config = buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
+  csrf: CSRF_ORIGINS,
+  // `cors` is left at Payload's default, an empty list: headersWithCors
+  // (dist/utilities/headersWithCors.js) then sends no
+  // Access-Control-Allow-Origin, so no other origin can read API responses.
+  // The site and the admin call the API from their own origin only, and the
+  // apex domain redirects to www, so nothing needs cross-origin access.
   admin: {
     user: 'users',
     // Payload's built-in avatar, not Gravatar: that one sent a hash of the
@@ -92,7 +111,9 @@ export const config = buildConfig({
     fallback: true,
   },
   secret,
-  // No email service needed — admin uses Google OAuth only
+  // No email service. Admin login is Payload's email/password (see
+  // admin.components above); this no-op adapter drops whatever Payload would
+  // mail, a forgot-password message included.
   email: (() => ({
     name: 'noop',
     defaultFromName: 'Jack Deng',

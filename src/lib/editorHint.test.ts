@@ -3,7 +3,7 @@ import { appendSetCookie, clearEditorHintCookie, editorHintCookie, hasEditorHint
 
 describe('editorHintCookie', () => {
   it('lasts as long as it is told, in whole seconds', () => {
-    expect(editorHintCookie(2592000.7)).toBe('jd-editor=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure')
+    expect(editorHintCookie(604800.7)).toBe('jd-editor=1; Path=/; Max-Age=604800; SameSite=Lax; Secure')
   })
 
   it('never has a negative lifetime', () => {

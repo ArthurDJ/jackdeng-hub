@@ -61,7 +61,7 @@
     "snowTurnOff": "关闭飘雪"
   },
   "home": {
-    "title": "全栈工程师 · 专注后端与数据",
+    "title": "软件工程师 · 专注后端与数据",
     "location": "现居加州",
     "intro": "我主要做后端和数据：写数据管道、做系统集成，也做同事每天要用的内部工具。在 Value Windows & Doors，我做了三个接 ERP 的 .NET 应用，其中两个已经对客户开放，还参与设计了公司的 Databricks + dbt 数据平台，其中一部分是我搭的。",
     "sectionNav": "页面目录",
@@ -71,7 +71,7 @@
     "experienceHeading": "经历",
     "backgroundNote": "技能、学历和每份工作的完整要点都在<link>关于页 →</link>",
     "selectedProjects": "精选项目",
-    "metaDescription": "Jack Deng，全栈工程师，主要做后端与数据：数据平台、系统集成和内部工具，用 Python、C#、SQL、Databricks 和 TypeScript。",
+    "metaDescription": "Jack Deng，软件工程师，主要做后端与数据：数据平台、系统集成和内部工具，用 Python、C#、SQL、Databricks 和 TypeScript。",
     "latestPosts": "最新文章",
     "projects": "项目",
     "noProjectsYet": "这里还没有项目。",
@@ -143,7 +143,7 @@
   },
   "about": {
     "title": "Jack Deng",
-    "subtitle": "全栈工程师 · 专注后端与数据",
+    "subtitle": "软件工程师 · 专注后端与数据",
     "metaDescription": "Jack Deng 的经历、技能、学历和联系方式。他做后端与数据，目前在 Value Windows & Doors。",
     "bio1": "我主要做后端和数据：写数据管道、做系统集成，也做同事每天要用的内部工具。",
     "bio2": "2024 年 1 月起在 Value Windows & Doors 工作。我在那里做了三个接公司 ERP 的 .NET 10 应用，日常维护也是我：数据中台（替掉了三个旧服务，现在六个部门在用）、B2B 下单门户和订单查询门户，两个门户都已对客户开放。公司的 Databricks + dbt 数据平台，我参与了架构设计，也搭了其中一部分：平台按 Bronze→Silver→Gold→Mart 分层，把 ERP 原始数据整理成模型，制造、库存、销售和人力效率几类报表直接读这些模型。2026 年我还把公司的核心单据从旧 ERP 迁到了 NetSuite，迁移和集成脚本用 C# 和 Python 写。",

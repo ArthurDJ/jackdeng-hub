@@ -11,7 +11,7 @@ describe('toJsonLd', () => {
 })
 
 describe('personJsonLd', () => {
-  const person = personJsonLd('https://www.jackdeng.cc', 'en', 'Full-Stack Engineer · Backend & Data')
+  const person = personJsonLd('https://www.jackdeng.cc', 'en', 'Software Engineer · Backend & Data')
 
   it('links the profiles a search engine can match, and nothing else', () => {
     expect(person.sameAs).toEqual(
@@ -26,7 +26,7 @@ describe('personJsonLd', () => {
   })
 
   it('carries the headline and the current employer', () => {
-    expect(person.description).toBe('Full-Stack Engineer · Backend & Data')
+    expect(person.description).toBe('Software Engineer · Backend & Data')
     expect(person.worksFor.name).toBe('Value Windows & Doors')
     expect(person.knowsAbout.length).toBeGreaterThan(10)
   })

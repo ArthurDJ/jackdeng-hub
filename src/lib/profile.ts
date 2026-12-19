@@ -34,7 +34,7 @@ export const REPO_URL = 'https://github.com/ArthurDJ/jackdeng-hub'
 
 export const PROFILE_LINKS = [
   { label: 'GitHub',    href: 'https://github.com/ArthurDJ', icon: 'github' },
-  { label: 'LinkedIn',  href: 'https://linkedin.com/in/jie-deng-linkdin', icon: 'linkedin' },
+  { label: 'LinkedIn',  href: 'https://www.linkedin.com/in/jie-jack-deng', icon: 'linkedin' },
   { label: 'LeetCode',  href: 'https://leetcode.com/u/dj3013158/', icon: 'leetcode' },
   { label: 'Email',     href: `mailto:${CONTACT_EMAIL}`, icon: 'email' },
   { label: 'Resume',    href: RESUME_URL, icon: 'resume' },
@@ -59,7 +59,7 @@ export const SKILLS = [
 export const TIMELINE = [
   {
     year: { en: '01/2024 – present', zh: '01/2024 – 至今' },
-    role: { en: 'Full-Stack Engineer (Backend & Data)', zh: '全栈工程师 (后端与数据)' },
+    role: { en: 'ERP Specialist — Software Engineering (Backend & Data)', zh: 'ERP 专员 — 软件工程（后端与数据）' },
     place: 'Value Windows & Doors',
     location: 'Duarte, CA',
     summary: {

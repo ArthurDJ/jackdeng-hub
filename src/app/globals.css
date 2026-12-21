@@ -404,6 +404,54 @@
     pointer-events: none;
   }
   .ds-year-body { position: relative; }
+  /* A month's posts: date | title | reading time. The list is the grid and
+     each row a subgrid, so the date column is as wide as the widest date
+     (no fixed width: "2026年12月28日" wrapped its 日 in the old 90px) and the
+     titles still line up. Below 640px the reading time sits under the date
+     and the title gets the rest of the row. */
+  .ds-postlist {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 8px;
+    margin: 0;
+    padding: 0 0 0 4px;
+    list-style: none;
+  }
+  .ds-postlist-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    /* The title spans both rows; 1fr gives its extra height to the second
+       row, so the reading time stays right under the date. */
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .ds-postlist-date,
+  .ds-postlist-read {
+    grid-column: 1;
+    padding-top: 2px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--text-tertiary);
+  }
+  .ds-postlist-date { grid-row: 1; font-variant-numeric: tabular-nums; }
+  .ds-postlist-read { grid-row: 2; padding-top: 0; font-family: var(--font-geist-mono, monospace); }
+  .ds-postlist-title {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 640px) {
+    .ds-postlist { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .ds-postlist-title { grid-row: 1; }
+    .ds-postlist-read { grid-column: 3; grid-row: 1; padding-top: 2px; }
+  }
 
   /* ── Project archive table (/projects/archive) ── */
   .ds-archive {
@@ -1268,7 +1316,14 @@
   /* Tables from LexicalRenderer: scroll sideways inside the column rather
      than widen the page, and no paragraph margins inside a cell. */
   .prose-ds .ds-table-scroll { overflow-x: auto; }
+  /* Body text breaks a word that cannot fit its line (a long URL, an env var,
+     an identifier in a heading) instead of widening the page; at a 200% root
+     size a heading like "current_date() …" did. break-word, not anywhere: it
+     leaves min-content alone, so a table with code in its cells still keeps
+     its columns and scrolls rather than splitting every identifier. */
+  .prose-ds :is(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption) { overflow-wrap: break-word; }
   .prose-ds .ds-table-scroll table { margin: 0; }
+  .prose-ds .ds-table-scroll:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: 4px; }
   .prose-ds th > p, .prose-ds td > p { margin: 0; }
 
   /* Images in the body (LexicalRenderer UploadFigure): never wider than the

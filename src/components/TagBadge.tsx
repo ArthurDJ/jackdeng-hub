@@ -20,6 +20,10 @@ interface TagBadgeProps {
  * hue and still reads in both themes. It used to be the raw brand colour,
  * which on the light theme's white put JavaScript's yellow at 1.3:1 and
  * React's cyan at 1.5:1. Every tag colour in use clears 5:1 after the mix.
+ *
+ * A long name stays on one line and ends in an ellipsis (16rem at most, never
+ * wider than its container), with the whole name in `title`: wrapped, the pill
+ * turned into a two-line oval. The tag's own page shows the full name in its h1.
  */
 export function TagBadge({ name, slug, color = '#3B82F6', static: isStatic }: TagBadgeProps) {
   const hex = color.replace('#', '')
@@ -47,22 +51,23 @@ export function TagBadge({ name, slug, color = '#3B82F6', static: isStatic }: Ta
 
   const inner = (
     <span
-      style={style}
-      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border"
+      style={{ ...style, maxWidth: 'min(100%, 16rem)' }}
+      className="inline-flex min-w-0 items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border"
+      title={name}
     >
       <span
-        className="w-1.5 h-1.5 rounded-full"
+        className="w-1.5 h-1.5 rounded-full shrink-0"
         style={{ backgroundColor: isTooDark ? 'currentColor' : color }}
         aria-hidden
       />
-      <span style={{ color: `color-mix(in srgb, ${color} 35%, var(--text-primary))` }}>{name}</span>
+      <span className="min-w-0 truncate" style={{ color: `color-mix(in srgb, ${color} 35%, var(--text-primary))` }}>{name}</span>
     </span>
   )
 
   if (isStatic) return inner
 
   return (
-    <Link href={`/blog/tag/${slug}`} className="hover:opacity-80 transition-opacity">
+    <Link href={`/blog/tag/${slug}`} className="inline-flex max-w-full min-w-0 hover:opacity-80 transition-opacity">
       {inner}
     </Link>
   )

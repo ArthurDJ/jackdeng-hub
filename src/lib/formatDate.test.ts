@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDay, formatMonth, formatMonthName } from './formatDate'
+import { formatDate, formatDay, formatMonth, formatMonthName, yearMonthIn } from './formatDate'
 import { SITE_TIME_ZONE } from './profile'
 
 describe('formatDate', () => {
@@ -86,5 +86,37 @@ describe('formatDay', () => {
     } finally {
       process.env.TZ = tz
     }
+  })
+})
+
+describe('yearMonthIn', () => {
+  // 21:30 on New Year's Eve in California is 05:30 on 1 January in UTC, the
+  // zone Vercel renders in. The archive and the sidebar group by this.
+  const newYearsEve = '2027-01-01T05:30:00.000Z'
+
+  it("groups a Pacific New Year's Eve post under December of that year", () => {
+    expect(yearMonthIn(newYearsEve, SITE_TIME_ZONE)).toEqual({ year: 2026, month: 12 })
+    expect(formatDate(newYearsEve, 'en', SITE_TIME_ZONE)).toBe('Dec 31, 2026')
+    expect(formatDate(newYearsEve, 'zh', SITE_TIME_ZONE)).toBe('2026年12月31日')
+  })
+
+  it('would have put it in January of the next year in UTC', () => {
+    expect(yearMonthIn(newYearsEve, 'UTC')).toEqual({ year: 2027, month: 1 })
+  })
+
+  it('does not depend on the runtime zone', () => {
+    const tz = process.env.TZ
+    process.env.TZ = 'Asia/Shanghai'
+    try {
+      expect(yearMonthIn(newYearsEve, SITE_TIME_ZONE)).toEqual({ year: 2026, month: 12 })
+    } finally {
+      process.env.TZ = tz
+    }
+  })
+
+  it('keeps the month across a daylight-saving change', () => {
+    // 1 April 06:59 UTC is still 31 March in California (PDT, UTC-7).
+    expect(yearMonthIn('2026-04-01T06:59:00.000Z', SITE_TIME_ZONE)).toEqual({ year: 2026, month: 3 })
+    expect(yearMonthIn('2026-04-01T07:00:00.000Z', SITE_TIME_ZONE)).toEqual({ year: 2026, month: 4 })
   })
 })

@@ -87,7 +87,9 @@ export default async function ProjectsPage({ params }: Props) {
                 <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
                 {/* Name + status */}
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-                  <h2 style={{ fontSize: 15, fontWeight: 510, color: 'var(--text-primary)', lineHeight: 1.4, margin: 0 }}>
+                  {/* min-width 0 + anywhere: a long name with no spaces wraps
+                      instead of pushing the badge out of the card. */}
+                  <h2 style={{ fontSize: 15, fontWeight: 510, color: 'var(--text-primary)', lineHeight: 1.4, margin: 0, minWidth: 0, overflowWrap: 'anywhere' }}>
                     {project.name}
                   </h2>
                   {badge && (
@@ -102,7 +104,7 @@ export default async function ProjectsPage({ params }: Props) {
                 </div>
 
                 {/* Short description */}
-                <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, flex: 1, margin: 0 }}>
+                <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, flex: 1, margin: 0, overflowWrap: 'anywhere' }}>
                   {project.shortDescription}
                 </p>
 
@@ -141,11 +143,11 @@ export default async function ProjectsPage({ params }: Props) {
             )
 
             return hasSlug ? (
-              <Link key={project.id} href={`/projects/${project.slug}`} className={bentoSpan(i, projects.length)} style={{ textDecoration: 'none', display: 'flex' }}>
+              <Link key={project.id} href={`/projects/${project.slug}`} className={bentoSpan(i, projects.length)} style={{ textDecoration: 'none', display: 'flex', minWidth: 0 }}>
                 {CardInner}
               </Link>
             ) : (
-              <div key={project.id} className={bentoSpan(i, projects.length)} style={{ display: 'flex' }}>
+              <div key={project.id} className={bentoSpan(i, projects.length)} style={{ display: 'flex', minWidth: 0 }}>
                 {CardInner}
               </div>
             )

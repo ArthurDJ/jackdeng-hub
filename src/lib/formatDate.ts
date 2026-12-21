@@ -21,6 +21,19 @@ export function formatDate(iso: string, locale: string = 'en', timeZone?: string
   })
 }
 
+/**
+ * The calendar year and month an instant falls in, in `timeZone`. Posts are
+ * grouped by this on the archive page and in the sidebar: Vercel renders in
+ * UTC, so a post published on the evening of 31 December in California used
+ * to land under January of the next year (#23 of the 2026-12 break-ui report).
+ */
+export function yearMonthIn(iso: string, timeZone: string): { year: number; month: number } {
+  const parts = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', timeZone })
+    .formatToParts(new Date(iso))
+  const get = (type: 'year' | 'month') => Number(parts.find((p) => p.type === type)?.value)
+  return { year: get('year'), month: get('month') }
+}
+
 // A calendar month, not an instant, so both of these format in UTC: in local
 // time the first of a month is still the previous month west of Greenwich.
 

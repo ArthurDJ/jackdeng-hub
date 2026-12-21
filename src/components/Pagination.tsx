@@ -30,7 +30,7 @@ export async function Pagination({ page, totalPages, basePath }: PaginationProps
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t('pagination.label')}
       className="flex items-center justify-center flex-wrap gap-1 mt-10 pt-6 border-t border-subtle"
     >
       {/* ← Previous */}

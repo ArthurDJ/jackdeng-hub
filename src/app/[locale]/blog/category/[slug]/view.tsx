@@ -79,7 +79,7 @@ export async function CategoryView({ locale, slug, page }: { locale: string; slu
           <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-tertiary)', marginBottom: 8 }}>
             {t('categoryEyebrow')}
           </p>
-          <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 590, letterSpacing: '-0.8px', color: 'var(--text-primary)', marginBottom: 8 }}>
+          <h1 style={{ fontSize: 'clamp(1.75rem, 1.25rem + 2vw, 2.5rem)', fontWeight: 590, letterSpacing: '-0.05rem', color: 'var(--text-primary)', marginBottom: 8, overflowWrap: 'anywhere' }}>
             {category.name}
           </h1>
           {category.description && (
@@ -93,17 +93,17 @@ export async function CategoryView({ locale, slug, page }: { locale: string; slu
 
       {/* Content */}
       <div className="ds-container py-10">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 40 }} className="blog-layout">
-          <style>{`@media (min-width: 1024px) { .blog-layout { grid-template-columns: 1fr 260px !important; } }`}</style>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 40 }} className="blog-layout">
+          <style>{`@media (min-width: 1024px) { .blog-layout { grid-template-columns: minmax(0, 1fr) 260px !important; } }`}</style>
 
-          <section>
+          <section style={{ minWidth: 0 }}>
             {blogs.length === 0 ? (
               <p style={{ color: 'var(--text-tertiary)', textAlign: 'center', padding: '48px 0', fontSize: 15 }}>
                 {t('noPostsFound')}
               </p>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 16 }}>
                   {blogs.map((blog, i) => (
                     <BlogCard
                       eager={i === firstCover}

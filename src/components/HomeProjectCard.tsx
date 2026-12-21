@@ -35,7 +35,9 @@ export function HomeProjectCard({ project }: HomeProjectCardProps) {
       <ProjectCardCover slug={project.slug} />
       <div style={{ padding: '16px 20px 20px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-        <h3 style={{ fontSize: 15, fontWeight: 510, color: 'var(--text-primary)', lineHeight: 1.4 }}>
+        {/* min-width 0 + anywhere: a long name with no spaces wraps instead
+            of pushing the status badge out of the card. */}
+        <h3 style={{ fontSize: 15, fontWeight: 510, color: 'var(--text-primary)', lineHeight: 1.4, minWidth: 0, overflowWrap: 'anywhere' }}>
           {project.name}
         </h3>
         {badge && (
@@ -47,7 +49,7 @@ export function HomeProjectCard({ project }: HomeProjectCardProps) {
           </span>
         )}
       </div>
-      <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, flex: 1 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, flex: 1, overflowWrap: 'anywhere' }}>
         {project.shortDescription}
       </p>
       {techStack.length > 0 && (
@@ -61,6 +63,11 @@ export function HomeProjectCard({ project }: HomeProjectCardProps) {
               {tech}
             </span>
           ))}
+          {/* How many more, as on /projects: four chips alone read as the
+              whole stack. */}
+          {techStack.length > 4 && (
+            <span style={{ fontSize: 10, color: 'var(--text-tertiary)', alignSelf: 'center' }}>+{techStack.length - 4}</span>
+          )}
         </div>
       )}
       <div className="print:hidden!" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>

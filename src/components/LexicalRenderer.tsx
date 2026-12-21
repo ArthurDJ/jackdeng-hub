@@ -33,15 +33,20 @@ function getNodeText(node: any): string {
  * styles (tokens, both themes) never applied. Header rows go in <thead> here
  * and take their look from the typography plugin; the wrapper scrolls a wide
  * table sideways instead of widening the page on a phone.
+ *
+ * The scroll box is a focusable, labelled region so a keyboard can reach it
+ * and scroll it with the arrow keys; a mouse-less reader could not see the
+ * right-hand columns of a wide table before. `label` is the page's own
+ * language (the caller passes it from its messages).
  */
-const tableConverters = {
+const tableConverters = (label: string) => ({
   table: ({ node, nodesToJSX }: any) => {
     const rows: any[] = node.children ?? []
     const isHeader = (row: any) => (row.children ?? []).every((cell: any) => cell.headerState > 0)
     const head = rows.filter(isHeader)
     const body = rows.filter((row) => !isHeader(row))
     return (
-      <div className="ds-table-scroll">
+      <div className="ds-table-scroll" tabIndex={0} role="region" aria-label={label}>
         <table>
           {head.length > 0 && <thead>{nodesToJSX({ nodes: head })}</thead>}
           <tbody>{nodesToJSX({ nodes: body })}</tbody>
@@ -58,7 +63,7 @@ const tableConverters = {
       </Tag>
     )
   },
-}
+})
 
 /**
  * The article column: the container is 1024px less 24px padding a side, and
@@ -101,9 +106,9 @@ export function UploadFigure({ node }: { node: any }) {
 }
 
 /** Converter for Code blocks (highlighted on the server, with a copy button), tables and images */
-const codeBlockConverter: JSXConvertersFunction = ({ defaultConverters }) => ({
+const codeBlockConverter = (tableLabel: string): JSXConvertersFunction => ({ defaultConverters }) => ({
   ...defaultConverters,
-  ...tableConverters,
+  ...tableConverters(tableLabel),
   upload: ({ node }: any) => <UploadFigure node={node} />,
   blocks: {
     ...((defaultConverters as any).blocks ?? {}),
@@ -115,9 +120,9 @@ const codeBlockConverter: JSXConvertersFunction = ({ defaultConverters }) => ({
 })
 
 /** Heading converter that adds a stable slug `id` + code block copy button */
-const headingIdsConverters: JSXConvertersFunction = ({ defaultConverters }) => {
+const headingIdsConverters = (tableLabel: string): JSXConvertersFunction => ({ defaultConverters }) => {
   const seenIds = new Map<string, number>()
-  const base = codeBlockConverter({ defaultConverters })
+  const base = codeBlockConverter(tableLabel)({ defaultConverters })
   return {
     ...base,
     heading: ({ node, nodesToJSX }) => {
@@ -140,9 +145,11 @@ interface LexicalRendererProps {
   className?: string
   /** When true, adds slug `id` attributes to all heading nodes (for TOC). */
   withHeadingIds?: boolean
+  /** Accessible name of a wide table's scroll region, in the page's language. */
+  tableLabel?: string
 }
 
-export function LexicalRenderer({ content, className, withHeadingIds }: LexicalRendererProps) {
+export function LexicalRenderer({ content, className, withHeadingIds, tableLabel = 'Table' }: LexicalRendererProps) {
   if (!content) return null
 
   return (
@@ -154,12 +161,13 @@ export function LexicalRenderer({ content, className, withHeadingIds }: LexicalR
         prose-code:before:content-none prose-code:after:content-none
         prose-code:bg-[var(--bg-elevated)]
         prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
+        prose-code:[overflow-wrap:break-word]
         ${className ?? ''}
       `}
     >
       <RichText
         data={content}
-        converters={withHeadingIds ? headingIdsConverters : codeBlockConverter}
+        converters={withHeadingIds ? headingIdsConverters(tableLabel) : codeBlockConverter(tableLabel)}
       />
     </div>
   )

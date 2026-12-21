@@ -4,6 +4,8 @@ import { getPayload } from './payload'
 import { populated } from './relations'
 import { countPostsByTaxonomy, withPosts } from './taxonomyCounts'
 import { CACHE_TAGS } from './revalidate'
+import { yearMonthIn } from './formatDate'
+import { SITE_TIME_ZONE } from './profile'
 
 type Locale = 'en' | 'zh'
 
@@ -45,8 +47,8 @@ const getCachedSidebarBase = unstable_cache(
     const monthCounts: Record<string, number> = {}
     for (const blog of countSource.docs) {
       if (!blog.publishedAt) continue
-      const d = new Date(blog.publishedAt)
-      const key = `${d.getFullYear()}-${d.getMonth() + 1}`
+      const { year, month } = yearMonthIn(blog.publishedAt, SITE_TIME_ZONE)
+      const key = `${year}-${month}`
       monthCounts[key] = (monthCounts[key] ?? 0) + 1
     }
 

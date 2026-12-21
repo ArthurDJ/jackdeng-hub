@@ -3,6 +3,12 @@
 import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'next-intl'
+import {
+  CONTENT_MAX,
+  NAME_MAX,
+  validateCommentFields,
+  type CommentFieldErrors,
+} from '@/lib/commentSubmission'
 
 type Props = {
   postId: number
@@ -29,6 +35,11 @@ export function CommentForm({ postId }: Props) {
   const [name, setName]       = useState('')
   const [email, setEmail]     = useState('')
   const [content, setContent] = useState('')
+  // Per-field problems, shown under each field and tied to it with
+  // aria-invalid / aria-describedby. Checked on submit (the same rules as the
+  // server, src/lib/commentSubmission.ts), then again as the visitor edits.
+  const [fieldErrors, setFieldErrors] = useState<CommentFieldErrors>({})
+  const [checked, setChecked] = useState(false)
 
   const formRef         = useRef<HTMLFormElement>(null)
   const turnstileRef    = useRef<HTMLDivElement>(null)
@@ -125,8 +136,35 @@ export function CommentForm({ postId }: Props) {
     }
   }
 
+  const fieldMessage = {
+    name: t('commentErrorName'),
+    email: t('commentErrorEmail'),
+    content: t('commentErrorContent'),
+  }
+
+  // After the first submit, re-check as the visitor types so a fixed field
+  // clears its message straight away.
+  const recheck = (next: { name: string; email: string; content: string }) => {
+    if (checked) setFieldErrors(validateCommentFields(next))
+  }
+
+  const focusFirstInvalid = (errors: CommentFieldErrors) => {
+    const first = (['name', 'email', 'content'] as const).find((f) => errors[f])
+    if (first) document.getElementById(`comment-${first}`)?.focus()
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setChecked(true)
+    const errors = validateCommentFields({ name, email, content })
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) {
+      setState('idle')
+      setErrorMsg('')
+      focusFirstInvalid(errors)
+      return
+    }
+
     setState('submitting')
     setErrorMsg('')
 
@@ -158,6 +196,15 @@ export function CommentForm({ postId }: Props) {
 
       if (!res.ok) {
         const data = await res.json().catch(() => null)
+        // A field the server rejected anyway (its rules won over ours) is
+        // marked on that field too, not only in the line under the form.
+        const fieldFor: Record<string, keyof CommentFieldErrors> = { invalid_name: 'name', invalid_email: 'email', invalid_content: 'content' }
+        const field = typeof data?.error === 'string' ? fieldFor[data.error] : undefined
+        if (field) {
+          const serverErrors = { [field]: data.error } as CommentFieldErrors
+          setFieldErrors(serverErrors)
+          focusFirstInvalid(serverErrors)
+        }
         throw new Error(messageForCode(data?.error))
       }
 
@@ -165,6 +212,8 @@ export function CommentForm({ postId }: Props) {
       setName('')
       setEmail('')
       setContent('')
+      setFieldErrors({})
+      setChecked(false)
       resetChallenge()
     } catch (err) {
       const msg = err instanceof Error ? err.message : tCommon('errorSomething')
@@ -220,12 +269,17 @@ export function CommentForm({ postId }: Props) {
             id="comment-name"
             type="text"
             required
-            maxLength={60}
+            maxLength={NAME_MAX}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => { setName(e.target.value); recheck({ name: e.target.value, email, content }) }}
             placeholder={t('commentNamePlaceholder')}
             className="ds-input w-full"
+            aria-invalid={fieldErrors.name ? true : undefined}
+            aria-describedby={fieldErrors.name ? 'comment-name-error' : undefined}
           />
+          {fieldErrors.name && (
+            <p id="comment-name-error" className="text-xs" style={{ color: 'var(--status-error)' }}>{fieldMessage.name}</p>
+          )}
         </div>
         <div className="space-y-1.5">
           <label htmlFor="comment-email" className="block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
@@ -237,30 +291,43 @@ export function CommentForm({ postId }: Props) {
             type="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => { setEmail(e.target.value); recheck({ name, email: e.target.value, content }) }}
             placeholder="you@example.com"
             className="ds-input w-full"
+            aria-invalid={fieldErrors.email ? true : undefined}
+            aria-describedby={fieldErrors.email ? 'comment-email-error' : undefined}
           />
+          {fieldErrors.email && (
+            <p id="comment-email-error" className="text-xs" style={{ color: 'var(--status-error)' }}>{fieldMessage.email}</p>
+          )}
         </div>
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="comment-content" className="block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
           {t('commentContentLabel')} <span style={{ color: 'var(--status-error)' }}>*</span>
-          <span className="ml-1 font-normal" style={{ color: 'var(--text-tertiary)' }}>{tCommon('maxChars', { count: 500 })}</span>
+          <span className="ml-1 font-normal" style={{ color: 'var(--text-tertiary)' }}>{tCommon('maxChars', { count: CONTENT_MAX })}</span>
         </label>
         <textarea
           id="comment-content"
           required
-          minLength={2}
-          maxLength={500}
+          maxLength={CONTENT_MAX}
           rows={4}
           value={content}
-          onChange={(e) => setContent(e.target.value)}
+          onChange={(e) => { setContent(e.target.value); recheck({ name, email, content: e.target.value }) }}
           placeholder={t('commentContentPlaceholder')}
           className="ds-input w-full resize-none"
+          aria-invalid={fieldErrors.content ? true : undefined}
+          aria-describedby={fieldErrors.content ? 'comment-content-error comment-content-count' : 'comment-content-count'}
         />
-        <p className="text-right text-xs" style={{ color: 'var(--text-tertiary)' }}>{content.length} / 500</p>
+        <div className="flex justify-between gap-3 text-xs">
+          <p id="comment-content-error" style={{ color: 'var(--status-error)' }}>
+            {fieldErrors.content ? fieldMessage.content : null}
+          </p>
+          {/* Trimmed, as it is sent and as the server counts it: a comment of
+              spaces is 0, not however many spaces were typed. */}
+          <p id="comment-content-count" className="shrink-0" style={{ color: 'var(--text-tertiary)' }}>{content.trim().length} / {CONTENT_MAX}</p>
+        </div>
       </div>
 
       {/* Turnstile widget */}

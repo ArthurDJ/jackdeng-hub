@@ -34,7 +34,16 @@ export function sortArchive<T extends { year?: string | null; sortOrder?: number
   })
 }
 
-/** "https://www.github.com/a/b/" → "github.com/a/b". */
-export function linkLabel(url: string): string {
-  return url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
+export type ArchiveLink = { kind: 'live' | 'github'; url: string }
+
+/**
+ * A row's links, live site first. The table shows each as a short label
+ * ("Live ↗", "GitHub ↗") with the URL in its title: the URLs themselves made
+ * the column so wide that at 640px the project names wrapped to 3–4 lines.
+ */
+export function archiveLinks(p: { link?: string | null; githubLink?: string | null }): ArchiveLink[] {
+  const links: ArchiveLink[] = []
+  if (p.link?.trim()) links.push({ kind: 'live', url: p.link.trim() })
+  if (p.githubLink?.trim()) links.push({ kind: 'github', url: p.githubLink.trim() })
+  return links
 }

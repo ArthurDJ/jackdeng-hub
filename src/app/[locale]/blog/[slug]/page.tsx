@@ -17,6 +17,7 @@ import { projectsForPost } from '@/lib/projectPosts'
 import { badgeLabels } from '@/lib/projectBadge'
 import { readingTime } from '@/lib/readingTime'
 import { formatDate } from '@/lib/formatDate'
+import { SITE_TIME_ZONE } from '@/lib/profile'
 import { buildSidebarData } from '@/lib/sidebarData'
 import { CommentList } from '@/components/CommentList'
 import { CommentForm } from '@/components/CommentForm'
@@ -140,6 +141,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
   const sidebar = await buildSidebarData({ locale: asLocale(locale), activeCategory: category?.slug })
   const t = await getTranslations({ locale, namespace: 'blog' })
+  const tCommon = await getTranslations({ locale, namespace: 'common' })
   const readMins = readingTime(blog.content)
   const tocHeadings = extractHeadings(blog.content)
 
@@ -244,10 +246,10 @@ export default async function BlogDetailPage({ params }: Props) {
       {/* Landmark the skip link targets (#main). Padding is inline because
           .ds-container's `padding: 0 24px` overrides Tailwind's py-*. */}
       <main id="main" className="ds-container flex-1" style={{ paddingTop: '2.5rem', paddingBottom: '4rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 48 }} className="article-layout">
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 48 }} className="article-layout">
           <style>{`
             @media (min-width: 1024px) {
-              .article-layout { grid-template-columns: 1fr 260px !important; }
+              .article-layout { grid-template-columns: minmax(0, 1fr) 260px !important; }
             }
           `}</style>
 
@@ -256,7 +258,10 @@ export default async function BlogDetailPage({ params }: Props) {
               phone; min-width: 0 keeps it in its track and lets the <pre> scroll. */}
           <article style={{ minWidth: 0 }}>
             {/* Breadcrumb */}
-            <nav style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-tertiary)', marginBottom: 24 }}>
+            {/* Font sizes in this header are rem, not px, so they follow the
+                reader's browser font size; in px the title ended up smaller
+                than the body text at a 200% root size. */}
+            <nav style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.8125rem', color: 'var(--text-tertiary)', marginBottom: 24 }}>
               <Link href="/blog" className="ds-breadcrumb"
                 style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}
               >
@@ -280,11 +285,11 @@ export default async function BlogDetailPage({ params }: Props) {
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                 {category && <CategoryBadge name={category.name} slug={category.slug} static />}
                 {blog.publishedAt && (
-                  <time style={{ fontSize: 13, color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
-                    {formatDate(blog.publishedAt, locale)}
+                  <time dateTime={blog.publishedAt} style={{ fontSize: '0.8125rem', color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
+                    {formatDate(blog.publishedAt, locale, SITE_TIME_ZONE)}
                   </time>
                 )}
-                <span style={{ fontSize: 13, color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
                   {t('minRead', { count: readMins })}
                 </span>
                 <Link
@@ -293,7 +298,7 @@ export default async function BlogDetailPage({ params }: Props) {
                   href={`/blog/${slug}`}
                   locale={locale === 'en' ? 'zh' : 'en'}
                   style={{
-                    fontSize: 12,
+                    fontSize: '0.75rem',
                     padding: '2px 8px',
                     borderRadius: 4,
                     background: 'var(--bg-panel)',
@@ -308,12 +313,14 @@ export default async function BlogDetailPage({ params }: Props) {
                 </Link>
               </div>
 
-              <h1 style={{ fontSize: 'clamp(24px, 4vw, 36px)', fontWeight: 590, letterSpacing: '-0.8px', lineHeight: 1.2, color: 'var(--text-primary)', marginBottom: 16 }}>
+              {/* The whole title, wrapped: anywhere lets a long URL, env var
+                  or compound word break instead of scrolling the page. */}
+              <h1 style={{ fontSize: 'clamp(1.5rem, 1rem + 2vw, 2.25rem)', fontWeight: 590, letterSpacing: '-0.05rem', lineHeight: 1.2, color: 'var(--text-primary)', marginBottom: 16, overflowWrap: 'anywhere' }}>
                 {blog.title}
               </h1>
 
               {blog.excerpt && (
-                <p style={{ fontSize: 17, color: 'var(--text-secondary)', lineHeight: 1.7, fontWeight: 300 }}>
+                <p style={{ fontSize: '1.0625rem', color: 'var(--text-secondary)', lineHeight: 1.7, fontWeight: 300, overflowWrap: 'anywhere' }}>
                   {blog.excerpt}
                 </p>
               )}
@@ -352,7 +359,7 @@ export default async function BlogDetailPage({ params }: Props) {
                 />
               </div>
               {cover?.caption && (
-                <figcaption style={{ marginTop: 8, fontSize: 12, lineHeight: 1.5, color: 'var(--text-tertiary)' }}>
+                <figcaption style={{ marginTop: 8, fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--text-tertiary)' }}>
                   {cover.caption}
                 </figcaption>
               )}
@@ -363,7 +370,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
             {/* Body */}
             <div style={{ color: 'var(--text-secondary)' }}>
-              <LexicalRenderer content={blog.content} withHeadingIds />
+              <LexicalRenderer content={blog.content} withHeadingIds tableLabel={tCommon('tableRegion')} />
             </div>
 
             {/* Share buttons */}
@@ -401,7 +408,7 @@ export default async function BlogDetailPage({ params }: Props) {
                 <h2 style={{ fontSize: 13, fontWeight: 510, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: 24 }}>
                   {t('relatedProjects', { count: relatedProjects.length })}
                 </h2>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: 16 }}>
                   {relatedProjects.filter((p) => p.slug).map((project) => (
                     <ProjectMiniCard key={project.id} project={project} labels={projectLabels} />
                   ))}
@@ -418,7 +425,7 @@ export default async function BlogDetailPage({ params }: Props) {
                 <h2 style={{ fontSize: 13, fontWeight: 510, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: 24 }}>
                   {t('relatedPosts')}
                 </h2>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 16 }}>
                   {relatedDocs.map((related) => (
                     <BlogCard
                       heading="h3"

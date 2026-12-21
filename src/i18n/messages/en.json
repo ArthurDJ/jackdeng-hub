@@ -33,7 +33,8 @@
     "skipToContent": "Skip to content",
     "copy": "Copy",
     "copied": "Copied",
-    "copyCode": "Copy code"
+    "copyCode": "Copy code",
+    "tableRegion": "Scrollable table"
   },
   "nav": {
     "switchLanguage": "Switch language: 中文",
@@ -123,7 +124,8 @@
     "pagination": {
       "previous": "← Previous",
       "next": "Next →",
-      "page": "Page {page}"
+      "page": "Page {page}",
+      "label": "Pagination"
     },
     "share": "Share",
     "copyLink": "Copy link",
@@ -216,7 +218,11 @@
     "colMadeAt": "Made at",
     "colBuiltWith": "Built with",
     "colLink": "Link",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "archiveLinkLive": "Live ↗",
+    "archiveLinkGitHub": "GitHub ↗",
+    "archiveLinkLiveLabel": "{name}: Live site (opens in a new tab)",
+    "archiveLinkGitHubLabel": "{name} on GitHub (opens in a new tab)"
   },
   "projectDiagrams": {
     "caption": "Architecture, simplified. The highlighted part is what this project is.",

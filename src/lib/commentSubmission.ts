@@ -62,21 +62,45 @@ const asString = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 
 const rejected = (reason: ParseRejection): ParsedSubmission => ({ status: 'rejected', reason })
 
+// One check per field, shared by the route (below) and the comment form, so
+// the form flags exactly what the server would reject. The server stays the
+// source of truth: the form's check only saves a round trip.
+const nameOk = (name: string) => name.length >= 1 && name.length <= NAME_MAX
+const emailOk = (email: string) => EMAIL.test(email)
+const contentOk = (content: string) => content.length >= CONTENT_MIN && content.length <= CONTENT_MAX
+
+export type CommentFieldErrors = Partial<{
+  name: 'invalid_name'
+  email: 'invalid_email'
+  content: 'invalid_content'
+}>
+
+/**
+ * Every field's problem at once (the route stops at the first), for the
+ * comment form to mark each field. Values are trimmed first, as the form
+ * trims what it sends, so a name of spaces is empty.
+ */
+export function validateCommentFields(fields: { name: string; email: string; content: string }): CommentFieldErrors {
+  const errors: CommentFieldErrors = {}
+  if (!nameOk(fields.name.trim())) errors.name = 'invalid_name'
+  if (!emailOk(fields.email.trim())) errors.email = 'invalid_email'
+  if (!contentOk(fields.content.trim())) errors.content = 'invalid_content'
+  return errors
+}
+
 export function parseCommentSubmission(body: unknown): ParsedSubmission {
   if (!body || typeof body !== 'object') return rejected('invalid_name')
 
   const raw = body as Record<string, unknown>
 
   const authorName = asString(raw.authorName)
-  if (authorName.length < 1 || authorName.length > NAME_MAX) return rejected('invalid_name')
+  if (!nameOk(authorName)) return rejected('invalid_name')
 
   const authorEmail = asString(raw.authorEmail)
-  if (!EMAIL.test(authorEmail)) return rejected('invalid_email')
+  if (!emailOk(authorEmail)) return rejected('invalid_email')
 
   const content = asString(raw.content)
-  if (content.length < CONTENT_MIN || content.length > CONTENT_MAX) {
-    return rejected('invalid_content')
-  }
+  if (!contentOk(content)) return rejected('invalid_content')
 
   // The id is an integer column, but it reaches here as whatever JSON carried:
   // the React prop types it as a string while the value is a number. Accept

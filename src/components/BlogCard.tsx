@@ -8,6 +8,7 @@ import { TagBadge } from './TagBadge'
 import { CategoryBadge } from './CategoryBadge'
 import { readingTime } from '@/lib/readingTime'
 import { formatDate } from '@/lib/formatDate'
+import { SITE_TIME_ZONE } from '@/lib/profile'
 import type { Category, Media, Tag } from '@/payload-types'
 
 export interface BlogCardProps {
@@ -114,14 +115,14 @@ export async function BlogCard({ title, slug, excerpt, coverImage, category, tag
         {/* Meta */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {category && <CategoryBadge name={category.name} slug={category.slug} static />}
-          {publishedAt && (
-            <time style={{ fontSize: 12, color: 'var(--text-tertiary)', marginLeft: 'auto', fontFamily: 'var(--font-geist-mono, monospace)' }}>
-              {formatDate(publishedAt, locale)}
-            </time>
-          )}
-          {minutes != null && (
-            <span style={{ fontSize: 12, color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
-              {t('minRead', { count: minutes })}
+          {/* Date and reading time wrap as one unit: on a 320px phone the
+              reading time used to drop to a line of its own. */}
+          {(publishedAt || minutes != null) && (
+            <span style={{ display: 'inline-flex', gap: 8, marginLeft: 'auto', whiteSpace: 'nowrap', fontSize: 12, color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
+              {publishedAt && (
+                <time dateTime={publishedAt}>{formatDate(publishedAt, locale, SITE_TIME_ZONE)}</time>
+              )}
+              {minutes != null && <span>{t('minRead', { count: minutes })}</span>}
             </span>
           )}
         </div>
@@ -137,6 +138,9 @@ export async function BlogCard({ title, slug, excerpt, coverImage, category, tag
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden',
+            // Two lines at most, but a long URL or identifier breaks inside
+            // them instead of losing its first line's end to the clip.
+            overflowWrap: 'anywhere',
           }}>
             {title}
           </Heading>

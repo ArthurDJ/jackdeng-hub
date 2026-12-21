@@ -6,7 +6,8 @@ import { Sidebar } from '@/components/Sidebar'
 import { buildSidebarData } from '@/lib/sidebarData'
 import { asLocale } from '@/i18n/routing'
 import { localeAlternates } from '@/lib/alternates'
-import { formatDate, formatMonthName } from '@/lib/formatDate'
+import { formatDate, formatMonthName, yearMonthIn } from '@/lib/formatDate'
+import { SITE_TIME_ZONE } from '@/lib/profile'
 import { readingTime } from '@/lib/readingTime'
 import type { Blog } from '@/payload-types'
 import { siteOpenGraph } from '@/lib/siteOpenGraph'
@@ -57,9 +58,9 @@ export default async function ArchivePage({ params }: Props) {
   const grouped: Record<number, Record<number, Blog[]>> = {}
   for (const blog of all) {
     if (!blog.publishedAt) continue
-    const d = new Date(blog.publishedAt)
-    const y = d.getFullYear()
-    const m = d.getMonth() + 1
+    // In the site's zone, the same day the post's date reads: the server runs
+    // in UTC, where a California evening is already tomorrow.
+    const { year: y, month: m } = yearMonthIn(blog.publishedAt, SITE_TIME_ZONE)
     if (!grouped[y]) grouped[y] = {}
     if (!grouped[y][m]) grouped[y][m] = []
     grouped[y][m].push(blog)
@@ -73,7 +74,7 @@ export default async function ArchivePage({ params }: Props) {
       {/* Header */}
       <section style={{ borderBottom: '1px solid var(--border-subtle)', padding: '48px 24px 40px' }}>
         <div style={{ maxWidth: 1024, margin: '0 auto' }}>
-          <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 590, letterSpacing: '-0.8px', color: 'var(--text-primary)', marginBottom: 8 }}>
+          <h1 style={{ fontSize: 'clamp(1.75rem, 1.25rem + 2vw, 2.5rem)', fontWeight: 590, letterSpacing: '-0.05rem', color: 'var(--text-primary)', marginBottom: 8 }}>
             {t('archive')}
           </h1>
           <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>
@@ -84,10 +85,12 @@ export default async function ArchivePage({ params }: Props) {
 
       {/* Content */}
       <div style={{ maxWidth: 1024, margin: '0 auto', padding: '40px 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 40 }} className="blog-layout">
-          <style>{`@media (min-width: 1024px) { .blog-layout { grid-template-columns: 1fr 260px !important; } }`}</style>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 40 }} className="blog-layout">
+          <style>{`@media (min-width: 1024px) { .blog-layout { grid-template-columns: minmax(0, 1fr) 260px !important; } }`}</style>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
+          {/* min-width: 0: a grid item is otherwise as wide as its longest
+              unbreakable title, and that widened the whole page on a phone. */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 40, minWidth: 0 }}>
             {years.map((year) => {
               const monthsInYear = Object.keys(grouped[year] ?? {})
                 .map(Number)
@@ -124,20 +127,23 @@ export default async function ArchivePage({ params }: Props) {
                               ({posts.length})
                             </span>
                           </Link>
-                          <ul className="ds-dim-group" style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingLeft: 4, listStyle: 'none', margin: 0 }}>
+                          {/* Date | title | reading time. The layout lives in
+                              globals.css (.ds-postlist): below 640px the
+                              reading time moves under the date so the title
+                              keeps most of the row. */}
+                          <ul className="ds-dim-group ds-postlist">
                             {posts.map((blog) => (
-                              <li key={blog.id} className="ds-dim-item" style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                                <time style={{ fontSize: 12, color: 'var(--text-tertiary)', fontVariantNumeric: 'tabular-nums', paddingTop: 2, width: 90, flexShrink: 0 }}>
-                                  {formatDate(blog.publishedAt, locale)}
+                              <li key={blog.id} className="ds-dim-item ds-postlist-row">
+                                <time dateTime={blog.publishedAt ?? undefined} className="ds-postlist-date">
+                                  {formatDate(blog.publishedAt, locale, SITE_TIME_ZONE)}
                                 </time>
                                 <Link
                                   href={`/blog/${blog.slug}`}
-                                  style={{ fontSize: 14, color: 'var(--text-secondary)', textDecoration: 'none', lineHeight: 1.5 }}
-                                  className="ds-link-hover"
+                                  className="ds-link-hover ds-postlist-title"
                                 >
                                   {blog.title}
                                 </Link>
-                                <span style={{ marginLeft: 'auto', paddingTop: 2, flexShrink: 0, fontSize: 12, color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
+                                <span className="ds-postlist-read">
                                   {t('minRead', { count: readingTime(blog.content) })}
                                 </span>
                               </li>

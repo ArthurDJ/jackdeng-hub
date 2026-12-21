@@ -59,6 +59,10 @@
     --nav-bg:     rgba(8, 9, 10, 0.80);
     --nav-border: rgba(255, 255, 255, 0.06);
     --nav-menu-bg: rgba(8, 9, 10, 0.95);
+    /* Bar height in rem, so it grows with the reader's text size. Sticky
+       things that sit under the bar (.post-toc, the home column) and anchor
+       offsets use this instead of a literal 52px. */
+    --nav-h: 3.25rem;
 
     /* Faint fills for hover and resting controls */
     --bg-hover:  rgba(255, 255, 255, 0.05);
@@ -324,7 +328,7 @@
      After brittanychiang.com. The current section's line grows; hovering one
      entry of a list dims the others. Sections leave room for the navbar
      when jumped to. */
-  .ds-section { scroll-margin-top: 72px; }
+  .ds-section { scroll-margin-top: calc(var(--nav-h) + 1.25rem); }
   @media (prefers-reduced-motion: no-preference) {
     html:has(.ds-toc) { scroll-behavior: smooth; }
   }
@@ -365,7 +369,7 @@
      The TOC and the sidebar share one column that runs the full height of the
      article, so a sticky TOC stays put while Recent Posts and Tags scroll up
      behind it. It used to be transparent at top: 80px, which left their text
-     printed over its links. Now it sticks flush under the 52px navbar and
+     printed over its links. Now it sticks flush under the navbar (--nav-h) and
      paints the page background, so the sidebar slides under it instead; the
      padding-top keeps its text 80px down, and the negative margin keeps it
      level with the breadcrumb before it sticks. A TOC longer than the
@@ -375,9 +379,9 @@
   @media (min-width: 1024px) {
     .post-toc {
       position: sticky;
-      top: 52px;
+      top: var(--nav-h);
       z-index: 1;
-      max-height: calc(100vh - 52px);
+      max-height: calc(100vh - var(--nav-h));
       overflow-y: auto;
       overscroll-behavior: contain;
       margin-top: -28px;
@@ -725,11 +729,12 @@
   /* ── Segmented controls: theme (ThemeToggle) and language (Navbar) ──
      A pill track with the current option filled. Theme options are radios
      (aria-checked); language options are links, the current one a span
-     with aria-current. */
+     with aria-current. Sized in rem so they grow with the reader's text
+     size; at the default 16px every value is the old pixel one. */
   .ds-seg-group {
     align-items: center;
-    gap: 2px;
-    padding: 2px;
+    gap: 0.125rem;
+    padding: 0.125rem;
     border: 1px solid var(--border-default);
     border-radius: 9999px;
   }
@@ -737,14 +742,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 26px;
-    height: 24px;
-    padding: 0 7px;
+    min-width: 1.625rem;
+    height: 1.5rem;
+    padding: 0 0.4375rem;
     border: none;
     border-radius: 9999px;
     background: transparent;
     color: var(--text-tertiary);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 510;
     letter-spacing: 0.02em;
     text-decoration: none;
@@ -766,40 +771,56 @@
     outline-offset: 1px;
   }
 
-  /* ── Search button with a keycap (Navbar, sm and up) ── */
+  /* ── Search button with a keycap (Navbar, wide bar only) ──
+     The base rule is the compact form, icon only like the phone button (its
+     aria-label still names the shortcut); the full form with the label and
+     keycap is switched on by the full-bar query in the navbar block below. */
   .ds-search-btn {
     align-items: center;
-    gap: 6px;
-    padding: 4px 6px 4px 10px;
-    border: 1px solid var(--border-default);
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid transparent;
     border-radius: 6px;
-    background: var(--bg-subtle);
+    background: transparent;
     color: var(--text-tertiary);
-    font-size: 12px;
+    font-size: 0.75rem;
     cursor: pointer;
     transition:
       border-color var(--duration-base) var(--ease-default),
       color var(--duration-base) var(--ease-default);
   }
-  .ds-search-btn:hover { border-color: var(--border-strong); color: var(--text-secondary); }
+  .ds-search-btn:hover { background: var(--bg-hover); color: var(--text-secondary); }
   .ds-search-btn:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  .ds-search-btn > span,
+  .ds-search-btn > .ds-kbd { display: none; }
+  .ds-kbd {
+    padding: 0.0625rem 0.3125rem;
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    color: var(--text-tertiary);
+    font-family: var(--font-geist-mono, ui-monospace, monospace);
+    font-size: 0.625rem;
+    line-height: 1.4;
+  }
 
   /* ── Seasonal snowfall toggle (Navbar, SnowToggle.tsx) ──
-     Same box as the phone theme button: 30×30, 6px radius, tertiary icon.
-     Positioned out of flow just left of the navbar's right-hand group, so
-     appearing after mount moves nothing else in the bar (no layout shift).
-     It needs ~42px free there (4px offset, 30px button, 8px clear of the
-     last link); the compact navbar band below makes that room from 640px. */
+     Same box as the phone theme button: 30×30 at 16px, 6px radius, tertiary
+     icon. Positioned out of flow just left of the navbar's right-hand group,
+     so appearing after mount moves nothing else in the bar (no layout
+     shift). It needs ~42px free there (4px offset, 30px button, 8px clear of
+     the last link); the compact bar makes that room. In the menu panel
+     (.ds-snow-inline) it sits in the row of controls instead. */
   .ds-snow-toggle {
     position: absolute;
     top: 50%;
-    right: calc(100% + 4px);
+    right: calc(100% + 0.25rem);
     transform: translateY(-50%);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 1.875rem;
+    height: 1.875rem;
     padding: 0;
     border: none;
     border-radius: 6px;
@@ -810,42 +831,110 @@
       background-color var(--duration-base) var(--ease-default),
       color var(--duration-base) var(--ease-default);
   }
-  .ds-snow-toggle svg { transition: opacity var(--duration-base) var(--ease-default); }
+  .ds-snow-toggle.ds-snow-inline { position: static; transform: none; }
+  .ds-snow-toggle svg {
+    width: 1rem;
+    height: 1rem;
+    transition: opacity var(--duration-base) var(--ease-default);
+  }
   .ds-snow-toggle[aria-pressed='true'] { color: var(--text-secondary); }
   .ds-snow-toggle[aria-pressed='false'] svg { opacity: 0.55; }
   .ds-snow-toggle:hover { background: var(--bg-hover); color: var(--text-primary); }
   .ds-snow-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 
-  /* ── Navbar centre links (Navbar.tsx) ── */
-  .ds-nav-link { padding: 5px 10px; }
+  /* ── Navbar layout (Navbar.tsx, ThemeToggle.tsx) ──
+     Everything in the bar is in rem, so the bar, its text and its icons grow
+     with the reader's text size. The bar then needs more room for the same
+     items, so it has to fold into the phone layout (menu button) sooner.
+     Each step has two conditions, and both must hold:
 
-  /* ── Compact navbar, 640–895px ──
-     Where the centre links first appear the bar was full: at 640px it
-     overflowed by ~15px, and up to ~860px there was no room for the snow
-     toggle without it covering the last link. In this band the links are
-     tighter and the search button shows its icon only, like the phone one
-     (its aria-label still names the shortcut). Measured with the toggle shown,
-     en (the longer locale) and zh, at 640/700/768/840/895: see #184. */
-  @media (min-width: 640px) and (max-width: 895.98px) {
-    .ds-nav-link { padding: 5px 5px; }
-    .ds-search-btn {
-      padding: 6px;
-      border-color: transparent;
-      background: transparent;
-    }
-    .ds-search-btn:hover { border-color: transparent; background: var(--bg-hover); }
-    .ds-search-btn > span,
-    .ds-search-btn > .ds-kbd { display: none; }
+     - an em media query. Media-query ems follow the browser's default font
+       size, the setting readers change, and at 16px they are exactly the old
+       breakpoints: 40em = 640px (links), 48em = 768px (theme radios),
+       56em = 896px (full search button and wider link padding).
+     - a container query on the header in rem. A root font-size raised by CSS
+       (or by an extension) does not move media queries, but it does move
+       rem, so this one catches it. The thresholds are the room each layout
+       needs, measured at 16px with the snow toggle shown, in en (the longer
+       locale): links need ~620px, the radios ~707px, the full bar ~859px.
+       They sit below the media breakpoint minus a classic 17px scrollbar, so
+       at 16px they never decide anything and the bar looks as before.
+
+     Below the phone breakpoint, two more container steps keep the phone bar
+     itself from overflowing at large text sizes (320px wide at 200%): under
+     19rem the language and theme buttons move into the menu panel, under
+     14rem search and the snow toggle follow and the side padding shrinks.
+     Neither fires at 16px on a 320px screen. Measured in #209. */
+  .ds-nav { container: ds-nav / inline-size; }
+  .ds-nav-bar { height: var(--nav-h); padding-inline: 1.5rem; }
+  .ds-nav-link { padding: 0.3125rem; }
+  .ds-theme-ph { width: 2rem; height: 2rem; }
+  .ds-nav-panel {
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .ds-kbd {
-    padding: 1px 5px;
+  .ds-nav-tools {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--nav-border);
+  }
+  .ds-nav-tools-search {
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.625rem;
     border: 1px solid var(--border-default);
-    border-radius: 4px;
-    background: var(--bg-elevated);
-    color: var(--text-tertiary);
-    font-family: var(--font-geist-mono, ui-monospace, monospace);
-    font-size: 10px;
-    line-height: 1.4;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .ds-nav-tools-search:hover { border-color: var(--border-strong); color: var(--text-primary); }
+  .ds-nav-tools-search:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  .ds-nav-wide,
+  .ds-nav-md,
+  .ds-nav-tools,
+  .ds-nav-tools-t2 { display: none; }
+
+  @media (width >= 40em) {
+    @container ds-nav (width >= 38.75rem) {
+      .ds-nav-wide { display: flex; }
+      .ds-nav-narrow { display: none; }
+    }
+  }
+  @media (width >= 48em) {
+    @container ds-nav (width >= 46.5rem) {
+      .ds-nav-md { display: flex; }
+      .ds-nav-below-md { display: none; }
+      .ds-theme-ph { width: 5.375rem; }
+    }
+  }
+  @media (width >= 56em) {
+    @container ds-nav (width >= 54.5rem) {
+      .ds-nav-link { padding: 0.3125rem 0.625rem; }
+      .ds-search-btn {
+        padding: 0.25rem 0.375rem 0.25rem 0.625rem;
+        border-color: var(--border-default);
+        background: var(--bg-subtle);
+      }
+      .ds-search-btn:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+      .ds-search-btn > span,
+      .ds-search-btn > .ds-kbd { display: inline; }
+    }
+  }
+  @container ds-nav (width < 19rem) {
+    .ds-nav-t1 { display: none; }
+    .ds-nav-tools { display: flex; }
+  }
+  @container ds-nav (width < 14rem) {
+    .ds-nav-bar { padding-inline: 1rem; }
+    .ds-nav-t2,
+    .ds-nav-bar .ds-snow-toggle { display: none; }
+    .ds-nav-tools-t2 { display: flex; }
   }
 
   /* ── Timeline spine that fills as it scrolls into view (/about) ──

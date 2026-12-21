@@ -41,15 +41,26 @@ export function Navbar() {
     { href: '/about'    as const, label: t('about')    },
   ]
 
+  const languageOptions = routing.locales.map((l) => {
+    const label = t(l === 'zh' ? 'switchToZh' : 'switchToEn')
+    return l === locale ? (
+      <span key={l} className="ds-seg" aria-current="true" lang={l}>{label}</span>
+    ) : (
+      <Link key={l} href={pathname} locale={l} className="ds-seg" lang={l} hrefLang={l}>
+        {label}
+      </Link>
+    )
+  })
+
   return (
     <header
-      className="print:hidden!"
+      className="ds-nav print:hidden!"
       style={{
         position: 'sticky',
         top: 0,
         zIndex: 50,
         width: '100%',
-        height: isMenuOpen ? 'auto' : 52,
+        height: isMenuOpen ? 'auto' : 'var(--nav-h)',
         // Theme tokens, not literals. This used to be a dark literal with a
         // light override keyed on header[data-navbar] — but the attribute sat
         // on <nav>, so the override never matched and light mode got a dark
@@ -61,18 +72,23 @@ export function Navbar() {
         transition: 'height 200ms var(--ease-default)',
       }}
     >
+      {/* Sizes are rem so the bar follows the reader's text size; which items
+          show at which width is in globals.css (.ds-nav-*), where em media
+          queries and a container query on this header fold it into the
+          phone layout before it can overflow. */}
       <nav
-        className="max-w-5xl mx-auto px-6 h-[52px] flex items-center justify-between gap-4"
+        className="ds-nav-bar max-w-5xl mx-auto flex items-center justify-between gap-4"
       >
         {/* Logo */}
         <Link
           href="/"
           style={{
-            fontSize: 14,
+            fontSize: '0.875rem',
             fontWeight: 590,
             color: 'var(--text-primary)',
             textDecoration: 'none',
-            letterSpacing: '-0.2px',
+            letterSpacing: '-0.0125rem',
+            whiteSpace: 'nowrap',
             opacity: 1,
             transition: 'opacity 150ms',
           }}
@@ -83,7 +99,7 @@ export function Navbar() {
         </Link>
 
         {/* Centre nav */}
-        <ul className="hidden sm:flex items-center gap-1" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <ul className="ds-nav-wide items-center gap-1" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {NAV_LINKS.map(({ href, label }) => (
             <li key={href}>
               <Link
@@ -93,8 +109,9 @@ export function Navbar() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   borderRadius: 6,
-                  fontSize: 14,
+                  fontSize: '0.875rem',
                   fontWeight: 510,
+                  whiteSpace: 'nowrap',
                   color: 'var(--text-tertiary)',
                   textDecoration: 'none',
                   transition: 'color 150ms, background 150ms',
@@ -126,9 +143,9 @@ export function Navbar() {
             onClick={commandPaletteStore.open}
             aria-label={`${t('search')} (${shortcut})`}
             aria-keyshortcuts="Meta+K Control+K"
-            className="ds-search-btn hidden sm:flex"
+            className="ds-search-btn ds-nav-wide"
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="13" height="13" style={{ width: '0.8125rem', height: '0.8125rem' }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <span>{t('search')}</span>
@@ -139,9 +156,9 @@ export function Navbar() {
           <button
             onClick={commandPaletteStore.open}
             aria-label={t('search')}
-            className="sm:hidden"
+            className="ds-nav-narrow ds-nav-t2"
             style={{
-              padding: 6,
+              padding: '0.375rem',
               borderRadius: 6,
               background: 'transparent',
               border: 'none',
@@ -160,36 +177,28 @@ export function Navbar() {
               el.style.color = 'var(--text-tertiary)'
             }}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="15" height="15" style={{ width: '0.9375rem', height: '0.9375rem' }} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
           </button>
 
-          {/* Language: both options from sm up, the current one filled. Phones
-              keep the single button that shows the other language. */}
-          <div role="group" aria-label={t('language')} className="ds-seg-group hidden sm:flex">
-            {routing.locales.map((l) => {
-              const label = t(l === 'zh' ? 'switchToZh' : 'switchToEn')
-              return l === locale ? (
-                <span key={l} className="ds-seg" aria-current="true" lang={l}>{label}</span>
-              ) : (
-                <Link key={l} href={pathname} locale={l} className="ds-seg" lang={l} hrefLang={l}>
-                  {label}
-                </Link>
-              )
-            })}
+          {/* Language: both options on the wide bar, the current one filled.
+              The phone bar keeps the single button that shows the other
+              language; when even that has no room it moves to the menu. */}
+          <div role="group" aria-label={t('language')} className="ds-seg-group ds-nav-wide">
+            {languageOptions}
           </div>
           <button
             onClick={switchLocale}
             aria-label={t('switchLanguage')}
-            className="sm:hidden"
+            className="ds-nav-narrow ds-nav-t1"
             style={{
-              padding: '4px 9px',
+              padding: '0.25rem 0.5625rem',
               borderRadius: 6,
               border: '1px solid var(--border-default)',
               background: 'var(--bg-subtle)',
               color: 'var(--text-tertiary)',
-              fontSize: 11,
+              fontSize: '0.6875rem',
               fontWeight: 510,
               cursor: 'pointer',
               letterSpacing: '0.02em',
@@ -203,11 +212,12 @@ export function Navbar() {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="sm:hidden"
+            className="ds-nav-narrow"
             aria-label={t('menu')}
             aria-expanded={isMenuOpen}
+            aria-controls={isMenuOpen ? 'ds-nav-menu' : undefined}
             style={{
-              padding: 6,
+              padding: '0.375rem',
               borderRadius: 6,
               background: 'transparent',
               border: 'none',
@@ -216,11 +226,11 @@ export function Navbar() {
             }}
           >
             {isMenuOpen ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" style={{ width: '1.125rem', height: '1.125rem' }} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
             ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" style={{ width: '1.125rem', height: '1.125rem' }} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
               </svg>
             )}
@@ -230,10 +240,10 @@ export function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {isMenuOpen && (
-        <div className="sm:hidden px-6 py-4 backdrop-blur-md"
+        <div id="ds-nav-menu" className="ds-nav-narrow ds-nav-panel px-6 py-4 backdrop-blur-md"
           style={{ borderTop: '1px solid var(--nav-border)', background: 'var(--nav-menu-bg)' }}
         >
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
             {NAV_LINKS.map(({ href, label }) => (
               <li key={href}>
                 <Link
@@ -242,8 +252,8 @@ export function Navbar() {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    padding: '10px 0',
-                    fontSize: 15,
+                    padding: '0.625rem 0',
+                    fontSize: '0.9375rem',
                     fontWeight: 510,
                     color: 'var(--text-secondary)',
                     textDecoration: 'none',
@@ -254,6 +264,27 @@ export function Navbar() {
               </li>
             ))}
           </ul>
+
+          {/* Controls the phone bar had no room for at large text sizes
+              (globals.css: .ds-nav-tools shows under 19rem of bar width). */}
+          <div className="ds-nav-tools">
+            <button
+              type="button"
+              className="ds-nav-tools-search ds-nav-tools-t2"
+              aria-keyshortcuts="Meta+K Control+K"
+              onClick={() => { setIsMenuOpen(false); commandPaletteStore.open() }}
+            >
+              <svg style={{ width: '0.875rem', height: '0.875rem' }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>{t('search')}</span>
+            </button>
+            <SnowToggle className="ds-snow-toggle ds-snow-inline ds-nav-tools-t2" />
+            <div role="group" aria-label={t('language')} className="ds-seg-group flex">
+              {languageOptions}
+            </div>
+            <ThemeToggle variant="panel" />
+          </div>
         </div>
       )}
     </header>

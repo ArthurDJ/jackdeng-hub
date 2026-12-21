@@ -38,13 +38,16 @@ const SEGMENTS = [THEMES[0], THEMES[2], THEMES[1]] as const
 /**
  * Theme choice: Light, System, Dark. Persists to localStorage under "jd-theme".
  *
- * From md up it is a segmented radio group, so all three options and the
- * current one are visible; arrow keys move between them. The single button
- * cycled Light → Dark → System and showed only the current icon, which hid
- * the other two choices. Phones keep that button, where the navbar has no
- * room for three. The mounted check prevents an SSR hydration mismatch.
+ * On a wide enough bar it is a segmented radio group, so all three options
+ * and the current one are visible; arrow keys move between them. The single
+ * button cycled Light → Dark → System and showed only the current icon, which
+ * hid the other two choices. Narrower bars keep that button, where there is
+ * no room for three; which one shows is decided in globals.css (.ds-nav-md,
+ * .ds-nav-below-md, .ds-nav-t1) by bar width and text size. The menu panel
+ * (`variant="panel"`) always shows the radio group. The mounted check
+ * prevents an SSR hydration mismatch.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ variant = 'bar' }: { variant?: 'bar' | 'panel' }) {
   const { theme } = useTheme()
   const switchTheme = useThemeSwitch()
   const t = useTranslations('nav')
@@ -56,7 +59,12 @@ export function ThemeToggle() {
   // mismatch. One extra render on mount is the cost of avoiding it.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMounted(true) }, [])
-  if (!mounted) return <div className="w-8 h-8 md:w-[86px]" aria-hidden />
+  const panel = variant === 'panel'
+  if (!mounted) {
+    return panel
+      ? <div style={{ width: '5.375rem', height: '1.875rem' }} aria-hidden />
+      : <div className="ds-theme-ph ds-nav-t1" aria-hidden />
+  }
 
   const current = THEMES.find((m) => m.value === theme) ?? THEMES[2]
   const next = THEMES[(THEMES.findIndex((m) => m.value === theme) + 1) % THEMES.length]
@@ -73,7 +81,7 @@ export function ThemeToggle() {
 
   return (
     <>
-    <div role="radiogroup" aria-label={t('themeGroup')} className="ds-seg-group hidden md:flex" onKeyDown={onKeyDown}>
+    <div role="radiogroup" aria-label={t('themeGroup')} className={panel ? 'ds-seg-group flex' : 'ds-seg-group ds-nav-md'} onKeyDown={onKeyDown}>
       {SEGMENTS.map((m, i) => (
         <button
           key={m.value}
@@ -91,7 +99,8 @@ export function ThemeToggle() {
         </button>
       ))}
     </div>
-    <span className="md:hidden">
+    {!panel && (
+    <span className="ds-nav-below-md ds-nav-t1">
     <button
       onClick={(e) => switchTheme(next.value, e.currentTarget)}
       title={t('themeTitle', { current: t(current.label), next: t(next.label) })}
@@ -101,8 +110,8 @@ export function ThemeToggle() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 30,
-        height: 30,
+        width: '1.875rem',
+        height: '1.875rem',
         borderRadius: 6,
         color: 'var(--text-tertiary)',
         background: 'transparent',
@@ -124,6 +133,7 @@ export function ThemeToggle() {
       {current.icon}
     </button>
     </span>
+    )}
     </>
   )
 }

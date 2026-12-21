@@ -18,9 +18,10 @@ const SnowflakeIcon = () => (
  * Navbar switch for the seasonal snowfall. Renders nothing outside the
  * season (or ?snow=1), with reduced motion, on the server and on the first
  * client render; SnowHost decides after mount. The Navbar's right-hand group
- * is `position: relative`, and this sits just left of it out of flow.
+ * is `position: relative`, and this sits just left of it out of flow. The
+ * menu panel passes `ds-snow-inline` to put it in the panel's row instead.
  */
-export function SnowToggle() {
+export function SnowToggle({ className = 'ds-snow-toggle' }: { className?: string }) {
   const t = useTranslations('nav')
   const { available, enabled } = useSnow()
   if (!available) return null
@@ -28,7 +29,7 @@ export function SnowToggle() {
   return (
     <button
       type="button"
-      className="ds-snow-toggle"
+      className={className}
       aria-pressed={enabled}
       aria-label={t('snow')}
       title={t(enabled ? 'snowTurnOff' : 'snowTurnOn')}

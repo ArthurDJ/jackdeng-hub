@@ -106,7 +106,7 @@ export default async function HomePage({ params }: Props) {
             where to go stay put on the left while the record scrolls on the
             right. Phones and print get one column, in the same order. */}
         <div className="relative max-w-5xl mx-auto px-6 lg:flex lg:gap-16">
-          <header className="pt-20 pb-6 sm:pt-24 lg:w-[40%] lg:shrink-0 lg:sticky lg:top-[52px] lg:self-start lg:pt-24 lg:pb-12 print:pt-0! print:pb-4!">
+          <header className="pt-20 pb-6 sm:pt-24 lg:w-[40%] lg:shrink-0 lg:sticky lg:top-(--nav-h) lg:self-start lg:pt-24 lg:pb-12 print:pt-0! print:pb-4!">
             <div>
               {/* Location */}
               <p className="mb-5" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 510, color: 'var(--text-tertiary)' }}>

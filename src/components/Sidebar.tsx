@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { TagBadge } from './TagBadge'
 import { formatDate, formatMonth } from '@/lib/formatDate'
+import { SITE_TIME_ZONE } from '@/lib/profile'
 import type { Category as CategoryDoc, Media, Tag as TagDoc } from '@/payload-types'
 
 type Category   = Pick<CategoryDoc, 'id' | 'name' | 'slug'> & { _count?: number }
@@ -90,7 +91,10 @@ export async function Sidebar({ categories = [], tags = [], recentPosts = [], ar
           <SidebarHeading>{t('tags')}</SidebarHeading>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {tags.map((tag) => (
-              <div key={tag.id} style={activeTag === tag.slug ? { outline: '2px solid var(--accent-primary)', outlineOffset: 2, borderRadius: 9999 } : {}}>
+              // min-width 0 / max-width 100%: a long tag name truncates inside
+              // the column instead of setting its width (at a 200% root size
+              // "Systems Engineering" widened the page by 6px on a phone).
+              <div key={tag.id} style={{ minWidth: 0, maxWidth: '100%', ...(activeTag === tag.slug ? { outline: '2px solid var(--accent-primary)', outlineOffset: 2, borderRadius: 9999 } : {}) }}>
                 <TagBadge name={tag.name} slug={tag.slug} color={tag.color} />
               </div>
             ))}
@@ -130,7 +134,7 @@ export async function Sidebar({ categories = [], tags = [], recentPosts = [], ar
                       </p>
                       {post.publishedAt && (
                         <time style={{ fontSize: 11, color: 'var(--text-tertiary)', fontFamily: 'var(--font-geist-mono, monospace)' }}>
-                          {formatDate(post.publishedAt, locale)}
+                          {formatDate(post.publishedAt, locale, SITE_TIME_ZONE)}
                         </time>
                       )}
                     </div>

@@ -163,7 +163,7 @@ export default async function AboutPage({ params }: Props) {
         {/* ── Skills ──────────────────────────────────────────────────── */}
         <section>
           <SectionLabel>{t('skillsHeading')}</SectionLabel>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 12 }}>
             {SKILLS.map(({ group, items }) => (
               <div key={group.en} className="print:break-inside-avoid" style={{
                 background: 'var(--bg-panel)',

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { FIELD_LIMITS } from '../lib/fieldLimits'
 import { revalidateAfterChange, revalidateAfterDelete } from '../lib/revalidate'
 
 const isPublished = (doc: Record<string, unknown>) => doc.status === 'published'
@@ -48,6 +49,7 @@ export const Blogs: CollectionConfig = {
       type: 'text',
       label: { en: 'Title', zh: '标题' },
       required: true,
+      maxLength: FIELD_LIMITS.blogTitle,
       localized: true,
       admin: {
         description: {

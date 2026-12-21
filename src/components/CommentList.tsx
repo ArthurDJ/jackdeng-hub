@@ -1,17 +1,15 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getPayload } from '@/lib/payload'
 import { formatDate } from '@/lib/formatDate'
+import { initials as initialsOf } from '@/lib/initials'
+import { SITE_TIME_ZONE } from '@/lib/profile'
 
 type Props = {
   postId: number
 }
 
 function Avatar({ name }: { name: string }) {
-  const initials = name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('')
+  const initials = initialsOf(name)
 
   // Deterministic hue from name string
   const hue = name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360
@@ -22,7 +20,7 @@ function Avatar({ name }: { name: string }) {
       style={{ backgroundColor: `hsl(${hue} 50% 50%)` }}
       aria-hidden="true"
     >
-      {initials || '?'}
+      {initials}
     </div>
   )
 }
@@ -76,14 +74,16 @@ export async function CommentList({ postId }: Props) {
               <Avatar name={comment.authorName} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-2 flex-wrap">
-                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  {/* anywhere: a long name with no spaces wraps instead of
+                      widening the page. */}
+                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 min-w-0 [overflow-wrap:anywhere]">
                     {comment.authorName}
                   </span>
                   <time
                     dateTime={comment.createdAt}
                     className="text-xs text-zinc-400 dark:text-zinc-500"
                   >
-                    {formatDate(comment.createdAt, locale)}
+                    {formatDate(comment.createdAt, locale, SITE_TIME_ZONE)}
                   </time>
                 </div>
                 <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap break-words">

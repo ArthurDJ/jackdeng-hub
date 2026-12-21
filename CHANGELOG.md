@@ -10,6 +10,66 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.58.0] — 2026-12-20
+
+一次 break-ui 压力测试（2026-12-19，320 / 375 / 640 / 768 / 2560 宽、根字号 200%、暗色、中英文）找出的 24 条，
+连同所有者拍板的 8 条建议，一个 PR 修完（#208）。未写库；加 maxLength 不改表结构，不需要迁移。
+
+### Fixed — 长文字撑破页面（Broken 8 条）
+
+- 文章 h1、项目详情 h1 和简介、分类 / 标签页 h1 加 `overflow-wrap: anywhere`，项目详情的标题列加 `min-width: 0`。
+  320px 下 `Benachrichtigungseinstellungen: …` 这种标题、`NetSuiteInventorySynchronizer` 这种名字原来会让整页横滚。
+- 博客归档：内容列加 `min-width: 0`，标题可断行，中英混排的长 token 不再把页面撑开（线上注入同样的标题是 568px）。
+- 博客列表、分类、标签、归档、文章页的两栏网格从 `1fr` 改成 `minmax(0, 1fr)`：窄屏是单列，侧栏和正文共用一条轨道，
+  `1fr` 的最小值是侧栏的 min-content，200% 字号下侧栏里的长标签会把正文一起撑宽。侧栏标签外层加 `min-width: 0; max-width: 100%`。
+- 标签页：删掉 h1 旁边重复的标签徽章（所有者决定），h1 写全名、必要时断行，长标签不再把徽章挤出屏幕。
+- 项目卡片（首页、/projects、迷你卡片）：名字 `min-width: 0` + anywhere，年份 / 状态徽章不再被裁掉。
+- 所有 `repeat(auto-fill, minmax(280px / 260px, 1fr))` 改成 `minmax(min(280px, 100%), 1fr)`（13 处）：About 页 320px 下多出的 8px、
+  列表页 320px 下左右不对称都是它。
+- 文章正文：行内 code 和 `.prose-ds` 里的标题、段落、列表、引用、图注加 `overflow-wrap: break-word`，200% 字号下不再把页面撑到 448px
+  （线上同一篇文章实测 448px，本地修完 320px）。报告建议的是 anywhere，实测改用 break-word：anywhere 会改变 min-content，
+  单元格里有行内 code 的表格会被挤成一列一列地断开标识符，不再横向滚动；break-word 在正文栏里同样会断，表格照旧滚动。
+  报告没列的一处一起修了：h2「`current_date()` 按哪个时区」在 200% 时同样撑宽页面。
+- 评论作者名可断行。
+
+### Fixed — 难看但没坏（Ugly 9 条）
+
+- 文章页的 h1、元信息行（日期、阅读时长、另一语言链接）、面包屑、摘要、题图 figcaption 从 px 改成 rem，跟着浏览器字号缩放；
+  200% 时标题不再比正文小。分类 / 标签 / 博客列表 / 归档页的 h1、项目详情的面包屑一起改。其余 px 以后再说（所有者决定）。
+  顶栏导航没改：它是固定 52px 高、5 个链接的横排，跟着放大到 200% 会在 640–768px 溢出，需要单独设计。
+- 评论头像首字母改用 `Intl.Segmenter` 取字素，按 `/\s+/u` 分词（含全角空格），跳过 Jr / Sr / II / III / IV，取首尾两个词；
+  原来 `name[0]` 会把 emoji 和 𠮷 切成半个显示 �，`Sam   Lee` 少一个字母。新文件 `src/lib/initials.ts`，带测试。
+- 博客卡片：标题保留两行 clamp，加 anywhere，长 URL 不再丢掉第一行的后半段；日期和阅读时长合进一个不换行的 span，
+  320px 下不再拆成两行。
+- 博客归档改成 subgrid：日期列按最宽的日期自适应、不换行（`2026年12月28日` 的「日」原来在固定 90px 里折行），
+  640px 以下阅读时长挪到日期下面（行模板 `auto 1fr`，标题再长阅读时长也紧贴日期），标题拿到整行剩下的宽度。
+  样式在 `globals.css` 的 `.ds-postlist`。中文页 320px 下标题从每条 2–5 行降到 1–3 行。
+- 项目归档的链接列显示 `Live ↗` / `GitHub ↗`（中文 `在线 ↗`），完整 URL 放 `title`，`aria-label` 写明项目名和去向；
+  640px 下项目名不再折成 3–4 行。`linkLabel` 换成 `archiveLinks`。
+- 标签胶囊单行、末尾省略号、最宽 16rem，`title` 是全名；标签页 h1 显示全名。博客卡片、侧栏、文章页的标签都用这一个组件。
+
+### Fixed — 脆弱处（Fragile 7 条）
+
+- 文章表格的滚动容器加 `tabIndex={0}`、`role="region"`、`aria-label`（`common.tableRegion`，中英文），能用 Tab 聚焦后方向键滚动；
+  加了 focus-visible 样式。项目详情的长描述同样传了标签。
+- 评论表单前端校验，规则和服务端同一份（`validateCommentFields`，`src/lib/commentSubmission.ts`），一次标出所有出错的字段，
+  字段下显示错误，带 `aria-invalid` 和 `aria-describedby`，焦点移到第一个出错的字段；服务端仍是最终判断，
+  服务端拒绝的字段也标到对应输入框上。字数计数改用 trim 后的长度，和服务端一样按 UTF-16 计。
+- CMS 字段加 `maxLength`：文章标题 120、项目名 60、标签 / 分类名 40、技术 30、项目年份 20、「在哪做的」40（`src/lib/fieldLimits.ts`）。
+  线上现有最长：标题 67、项目名 43（中文 20）、标签 19、分类 17、技术 22、年份 5、「在哪做的」8，`publish-drafts.ts`、
+  `add-projects.ts`、`seed.ts` 里的值也都在限内。Postgres 适配器把 text 字段一律建成不带长度的 `varchar`
+  （`@payloadcms/drizzle` 的 `traverseFields.js`，整个 drizzle / db-postgres 包里没有读 `maxLength` 的地方），所以只是校验，不改表。
+- 首页项目卡片的技术栈超过 4 个时显示 `+N`，和 /projects 一样；迷你卡片超过 3 个同样显示。
+- 站内日期统一按 `SITE_TIME_ZONE`（`America/Los_Angeles`）：文章页、博客卡片、归档、侧栏、评论的日期，归档和侧栏按月分组
+  （新的 `yearMonthIn`），页脚版权年份。加州 12 月 31 日晚上发的文章原来按 UTC 显示成次日、归到下一年；加了测试。
+- 分页的 `aria-label` 走 i18n（`blog.pagination.label`），中文页不再是 `Pagination`。
+
+### 验证
+
+- typecheck、lint、i18n 检查通过；测试 65 个文件 602 条 → 66 个文件 626 条。
+- `next build && next start` 本地跑过 `scripts/smoke.py`；内置浏览器在本地服务上按报告逐条注入同样的最坏文字，
+  320px / 根字号 200% / 中文下文档宽度等于视口宽度、徽章和元信息可见；真实数据在 320 / 375 / 768 / 桌面宽度、中英文、暗色下看过。
+
 ## [1.57.7] — 2026-12-18
 
 一份只读安全体检（2026-12-18）里的五条，一个 PR 收掉（#206）。未写库，不需要迁移。

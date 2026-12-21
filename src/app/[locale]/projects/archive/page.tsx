@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation'
 import { Navbar } from '@/components/Navbar'
 import { getPayload } from '@/lib/payload'
 import { asLocale } from '@/i18n/routing'
-import { linkLabel, sortArchive } from '@/lib/projectArchive'
+import { archiveLinks, sortArchive } from '@/lib/projectArchive'
 import { localeAlternates } from '@/lib/alternates'
 import { siteOpenGraph } from '@/lib/siteOpenGraph'
 import { PROJECT_SORT } from '@/lib/projectOrder'
@@ -87,7 +87,7 @@ export default async function ProjectArchivePage({ params }: Props) {
             <tbody className="ds-dim-group">
               {rows.map((p) => {
                 const tech = (p.techStack ?? []).map((s) => s.tech).filter(Boolean)
-                const links = [p.link, p.githubLink].filter((u): u is string => Boolean(u))
+                const links = archiveLinks(p)
                 return (
                   <tr key={p.id} className="ds-dim-item">
                     <td className="ds-archive-year">{p.year || dash}</td>
@@ -105,9 +105,19 @@ export default async function ProjectArchivePage({ params }: Props) {
                     <td className="hidden sm:table-cell">
                       {links.length ? (
                         <ul className="ds-archive-links">
-                          {links.map((u) => (
-                            <li key={u}>
-                              <a href={u} target="_blank" rel="noopener noreferrer">{linkLabel(u)} ↗</a>
+                          {/* A short label; the URL is in the title, and the
+                              accessible name says which project and where. */}
+                          {links.map(({ kind, url }) => (
+                            <li key={kind}>
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={url}
+                                aria-label={t(kind === 'live' ? 'archiveLinkLiveLabel' : 'archiveLinkGitHubLabel', { name: p.name })}
+                              >
+                                {t(kind === 'live' ? 'archiveLinkLive' : 'archiveLinkGitHub')}
+                              </a>
                             </li>
                           ))}
                         </ul>

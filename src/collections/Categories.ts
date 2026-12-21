@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { FIELD_LIMITS } from '../lib/fieldLimits'
 import { revalidateAfterChange, revalidateAfterDelete } from '../lib/revalidate'
 
 export const Categories: CollectionConfig = {
@@ -27,6 +28,7 @@ export const Categories: CollectionConfig = {
       label: { en: 'Name', zh: '名称' },
       required: true,
       unique: true,
+      maxLength: FIELD_LIMITS.taxonomyName,
       // Localized because the category name is reader-facing in four places —
       // the sidebar, the breadcrumb, the CategoryBadge and the category page's
       // own heading. Before this, /zh showed "Career & Thoughts" and

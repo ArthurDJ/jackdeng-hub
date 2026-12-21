@@ -80,7 +80,7 @@ export default async function UsesPage({ params }: Props) {
         {built.length > 0 && (
           <section>
             <SectionLabel as="h2">{t('builtHeading')}</SectionLabel>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: 12 }}>
               {built.map((tool) => (
                 <Link key={tool.id} href={`/tools/${tool.slug}`} style={{ textDecoration: 'none' }}>
                   <div className="ds-card-hover" style={card}>
@@ -101,7 +101,7 @@ export default async function UsesPage({ params }: Props) {
         {USES.map((group) => (
           <section key={group.id}>
             <SectionLabel as="h2">{GROUPS[group.id]}</SectionLabel>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: 12 }}>
               {group.items.map((item) => (
                 <li key={item.id}>
                   <a href={item.href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>

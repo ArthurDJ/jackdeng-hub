@@ -47,7 +47,7 @@ export function PageSkeleton({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))',
             gap: 20,
           }}
         >
@@ -94,7 +94,7 @@ function BlogListSkeleton({ cards }: { cards: number }) {
 
       <div className="ds-container py-10">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-10">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 16 }}>
             {Array.from({ length: cards }).map((_, i) => (
               <div key={i} style={card}>
                 <div className="ds-skeleton" style={{ aspectRatio: '16/9', borderRadius: 0 }} />

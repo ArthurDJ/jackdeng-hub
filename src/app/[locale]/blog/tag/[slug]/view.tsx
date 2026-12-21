@@ -7,7 +7,6 @@ import { getPayload } from '@/lib/payload'
 import { BlogCard, firstCoverIndex } from '@/components/BlogCard'
 import { Pagination } from '@/components/Pagination'
 import { Sidebar } from '@/components/Sidebar'
-import { TagBadge } from '@/components/TagBadge'
 import { buildSidebarData } from '@/lib/sidebarData'
 import { asLocale } from '@/i18n/routing'
 import { populated, populatedList } from '@/lib/relations'
@@ -85,12 +84,12 @@ export async function TagView({ locale, slug, page }: { locale: string; slug: st
           <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-tertiary)', marginBottom: 8 }}>
             {t('tagEyebrow')}
           </p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-            <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 590, letterSpacing: '-0.8px', color: 'var(--text-primary)' }}>
-              #{tag.name}
-            </h1>
-            <TagBadge name={tag.name} slug={tag.slug} color={tag.color} static />
-          </div>
+          {/* The full name, wrapped if it must (badges elsewhere cut a long
+              one short). The badge that used to sit beside it repeated the
+              name and was pushed off a phone screen by a long one. */}
+          <h1 style={{ fontSize: 'clamp(1.75rem, 1.25rem + 2vw, 2.5rem)', fontWeight: 590, letterSpacing: '-0.05rem', color: 'var(--text-primary)', marginBottom: 8, minWidth: 0, overflowWrap: 'anywhere' }}>
+            #{tag.name}
+          </h1>
           {tag.description && (
             <p style={{ fontSize: 15, color: 'var(--text-secondary)', maxWidth: 560 }}>{tag.description}</p>
           )}
@@ -102,17 +101,17 @@ export async function TagView({ locale, slug, page }: { locale: string; slug: st
 
       {/* Content */}
       <div className="ds-container py-10">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 40 }} className="blog-layout">
-          <style>{`@media (min-width: 1024px) { .blog-layout { grid-template-columns: 1fr 260px !important; } }`}</style>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 40 }} className="blog-layout">
+          <style>{`@media (min-width: 1024px) { .blog-layout { grid-template-columns: minmax(0, 1fr) 260px !important; } }`}</style>
 
-          <section>
+          <section style={{ minWidth: 0 }}>
             {blogs.length === 0 ? (
               <p style={{ color: 'var(--text-tertiary)', textAlign: 'center', padding: '48px 0', fontSize: 15 }}>
                 {t('noPostsFound')}
               </p>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 16 }}>
                   {blogs.map((blog, i) => (
                     <BlogCard
                       eager={i === firstCover}

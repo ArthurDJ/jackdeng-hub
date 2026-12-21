@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linkLabel, sortArchive, yearKey } from './projectArchive'
+import { archiveLinks, sortArchive, yearKey } from './projectArchive'
 
 describe('yearKey', () => {
   it('uses the latest year mentioned', () => {
@@ -56,9 +56,15 @@ describe('sortArchive', () => {
   })
 })
 
-describe('linkLabel', () => {
-  it('drops the protocol, www and trailing slash', () => {
-    expect(linkLabel('https://www.github.com/ArthurDJ/jackdeng-hub/')).toBe('github.com/ArthurDJ/jackdeng-hub')
-    expect(linkLabel('https://jackdeng.cc')).toBe('jackdeng.cc')
+describe('archiveLinks', () => {
+  it('lists the live site before the source', () => {
+    expect(archiveLinks({ link: 'https://jackdeng.cc', githubLink: 'https://github.com/ArthurDJ/jackdeng-hub' })).toEqual([
+      { kind: 'live', url: 'https://jackdeng.cc' },
+      { kind: 'github', url: 'https://github.com/ArthurDJ/jackdeng-hub' },
+    ])
+  })
+  it('skips links that are missing or blank', () => {
+    expect(archiveLinks({ link: null, githubLink: 'https://github.com/a/b' })).toEqual([{ kind: 'github', url: 'https://github.com/a/b' }])
+    expect(archiveLinks({ link: '  ', githubLink: undefined })).toEqual([])
   })
 })

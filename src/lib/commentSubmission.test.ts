@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseCommentSubmission } from './commentSubmission'
+import { CONTENT_MAX, NAME_MAX, parseCommentSubmission, validateCommentFields } from './commentSubmission'
 
 const valid = {
   authorName: 'Ada',
@@ -111,6 +111,46 @@ describe('parseCommentSubmission', () => {
         'honeypot',
         'post',
       ])
+    }
+  })
+})
+
+describe('validateCommentFields', () => {
+  const ok = { name: 'Dana', email: 'dana@example.com', content: 'Nice post.' }
+
+  it('passes a valid form', () => {
+    expect(validateCommentFields(ok)).toEqual({})
+  })
+
+  it('reports every bad field at once, not only the first', () => {
+    expect(validateCommentFields({ name: '   ', email: 'not-an-email', content: ' ' })).toEqual({
+      name: 'invalid_name',
+      email: 'invalid_email',
+      content: 'invalid_content',
+    })
+  })
+
+  it('trims before counting, as the form trims what it sends', () => {
+    // Full-width spaces too: String.prototype.trim removes U+3000.
+    expect(validateCommentFields({ ...ok, name: '\u3000 \u3000' }).name).toBe('invalid_name')
+    expect(validateCommentFields({ ...ok, content: '  a  ' }).content).toBe('invalid_content')
+    expect(validateCommentFields({ ...ok, content: `  ${'a'.repeat(CONTENT_MAX)}  ` }).content).toBeUndefined()
+    expect(validateCommentFields({ ...ok, name: ` ${'n'.repeat(NAME_MAX)} ` }).name).toBeUndefined()
+  })
+
+  it('agrees with the server on every field', () => {
+    const cases = [
+      ok,
+      { ...ok, name: 'n'.repeat(NAME_MAX + 1) },
+      { ...ok, email: 'a@b' },
+      { ...ok, content: 'x' },
+      { ...ok, content: '🦊'.repeat(CONTENT_MAX / 2 + 1) },
+    ]
+    for (const c of cases) {
+      const form = validateCommentFields(c)
+      const server = parseCommentSubmission({ authorName: c.name, authorEmail: c.email, content: c.content, post: 1 })
+      const first = form.name ?? form.email ?? form.content
+      expect(server.status === 'rejected' ? server.reason : undefined).toBe(first)
     }
   })
 })

@@ -99,6 +99,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   const t = await getTranslations({ locale, namespace: 'projects' })
   const tHome = await getTranslations({ locale, namespace: 'home' })
+  const tCommon = await getTranslations({ locale, namespace: 'common' })
 
   const techStack: string[] = (project.techStack ?? []).map((t) => t.tech).filter(Boolean)
   const coverUrl: string | null = populated(project.coverImage)?.url ?? null
@@ -153,12 +154,12 @@ export default async function ProjectDetailPage({ params }: Props) {
       <Navbar />
       <main id="main" className="ds-container" style={{ paddingTop: '2.5rem', paddingBottom: '4rem' }}>
         {/* Breadcrumb */}
-        <nav style={{ marginBottom: '1.5rem', fontSize: 13, color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+        <nav style={{ marginBottom: '1.5rem', fontSize: '0.8125rem', color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 6 }}>
           <Link href="/projects" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
             {t('title')}
           </Link>
           <span>/</span>
-          <span style={{ color: 'var(--text-primary)' }}>{project.name}</span>
+          <span style={{ color: 'var(--text-primary)', minWidth: 0, overflowWrap: 'anywhere' }}>{project.name}</span>
         </nav>
 
         <div style={{ maxWidth: 800 }}>
@@ -186,9 +187,11 @@ export default async function ProjectDetailPage({ params }: Props) {
                 style={{ borderRadius: 10, flexShrink: 0 }}
               />
             )}
-            <div style={{ flex: 1 }}>
+            {/* min-width: 0 so a long unbroken name (CamelCase, no spaces)
+                wraps inside the column instead of widening the page. */}
+            <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <h1 style={{ fontSize: 'clamp(1.5rem, 4vw, 2rem)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.03em', margin: 0 }}>
+                <h1 style={{ fontSize: 'clamp(1.5rem, 1rem + 2vw, 2rem)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.03em', margin: 0, minWidth: 0, overflowWrap: 'anywhere' }}>
                   {project.name}
                 </h1>
                 {badge && (
@@ -200,7 +203,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   </span>
                 )}
               </div>
-              <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0.4rem 0 0' }}>
+              <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0.4rem 0 0', overflowWrap: 'anywhere' }}>
                 {project.shortDescription}
               </p>
             </div>
@@ -273,7 +276,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           {/* Long description */}
           {project.longDescription && (
             <div className="prose-ds" style={{ marginBottom: '3rem' }}>
-              <LexicalRenderer content={project.longDescription} />
+              <LexicalRenderer content={project.longDescription} tableLabel={tCommon('tableRegion')} />
             </div>
           )}
 
@@ -295,7 +298,7 @@ export default async function ProjectDetailPage({ params }: Props) {
             <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1.25rem', letterSpacing: '-0.02em' }}>
               {t('relatedPosts')}
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: '1rem' }}>
               {relatedPosts.map((post) => (
                 <BlogCard
                   heading="h3"
@@ -321,7 +324,7 @@ export default async function ProjectDetailPage({ params }: Props) {
             <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1.25rem', letterSpacing: '-0.02em' }}>
               {t('relatedProjects')}
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: '1rem' }}>
               {otherProjects.filter(p => p.slug).map((other) => (
                 <ProjectMiniCard key={other.id} project={other} labels={labels} />
               ))}

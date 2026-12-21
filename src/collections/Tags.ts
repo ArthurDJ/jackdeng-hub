@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { FIELD_LIMITS } from '../lib/fieldLimits'
 import { revalidateAfterChange, revalidateAfterDelete } from '../lib/revalidate'
 
 export const Tags: CollectionConfig = {
@@ -27,6 +28,7 @@ export const Tags: CollectionConfig = {
       label: { en: 'Name', zh: '名称' },
       required: true,
       unique: true,
+      maxLength: FIELD_LIMITS.taxonomyName,
     },
     {
       name: 'slug',

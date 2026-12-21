@@ -2,7 +2,7 @@ import { Link } from '@/i18n/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { AdminLink } from '@/components/AdminLink'
 import { buildInfo } from '@/lib/buildInfo'
-import { formatDate } from '@/lib/formatDate'
+import { formatDate, yearMonthIn } from '@/lib/formatDate'
 import { SITE_TIME_ZONE } from '@/lib/profile'
 
 interface FooterProps {
@@ -28,7 +28,7 @@ export async function Footer({ className }: FooterProps) {
               Jack Deng
             </Link>
             <p className="text-body-sm text-ds-tertiary">
-              {t('copyright', { year: new Date().getFullYear() })}
+              {t('copyright', { year: yearMonthIn(new Date().toISOString(), SITE_TIME_ZONE).year })}
             </p>
             {build.time && (
               <p className="font-mono text-ds-tertiary" style={{ fontSize: 12 }}>

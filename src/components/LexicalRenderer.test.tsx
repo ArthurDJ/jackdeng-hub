@@ -70,3 +70,27 @@ describe('LexicalRenderer: images', () => {
     expect(html).toContain(`<img src="${media.url}" alt="x" loading="lazy" decoding="async"/>`)
   })
 })
+
+describe('LexicalRenderer: tables', () => {
+  const cell = (text: string, headerState = 0) => ({
+    type: 'tablecell', version: 1, headerState, colSpan: 1, rowSpan: 1,
+    children: [{ type: 'paragraph', version: 1, children: [{ type: 'text', text, format: 0, version: 1 }] }],
+  })
+  const table = {
+    type: 'table', version: 1,
+    children: [
+      { type: 'tablerow', version: 1, children: [cell('Name', 1), cell('Value', 1)] },
+      { type: 'tablerow', version: 1, children: [cell('a'), cell('1')] },
+    ],
+  }
+
+  it('wraps a table in a focusable, labelled scroll region', () => {
+    const html = renderToStaticMarkup(createElement(LexicalRenderer, { content: doc(table), tableLabel: '可左右滚动的表格' }))
+    expect(html).toMatch(/<div class="ds-table-scroll" tabindex="0" role="region" aria-label="可左右滚动的表格"><table>/)
+    expect(html).toContain('<thead><tr><th>')
+  })
+
+  it('still names the region when the caller passes no label', () => {
+    expect(render(table)).toContain('aria-label="Table"')
+  })
+})

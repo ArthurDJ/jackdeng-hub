@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { FIELD_LIMITS } from '../lib/fieldLimits'
 import { revalidateAfterChange, revalidateAfterDelete } from '../lib/revalidate'
 
 export const Projects: CollectionConfig = {
@@ -23,6 +24,7 @@ export const Projects: CollectionConfig = {
       type: 'text',
       label: { en: 'Name', zh: '名称' },
       required: true,
+      maxLength: FIELD_LIMITS.projectName,
       localized: true,
       admin: {
         description: { en: '🌐 Bilingual — switch language at the top to edit each locale.', zh: '🌐 多语言字段——顶部切换语言后单独填写各语言版本。' },
@@ -124,6 +126,7 @@ export const Projects: CollectionConfig = {
       name: 'year',
       type: 'text',
       label: { en: 'Year', zh: '年份' },
+      maxLength: FIELD_LIMITS.projectYear,
       admin: {
         position: 'sidebar',
         description: { en: 'When the work happened, e.g. 2024 or 2022–2023. Shown in the project archive.', zh: '项目做的时间，例如 2024 或 2022–2023，显示在项目归档表里。' },
@@ -133,6 +136,7 @@ export const Projects: CollectionConfig = {
       name: 'madeAt',
       type: 'text',
       label: { en: 'Made at', zh: '在哪做的' },
+      maxLength: FIELD_LIMITS.projectMadeAt,
       localized: true,
       admin: {
         position: 'sidebar',
@@ -149,6 +153,7 @@ export const Projects: CollectionConfig = {
           type: 'text',
           label: { en: 'Technology', zh: '技术' },
           required: true,
+          maxLength: FIELD_LIMITS.tech,
         },
       ],
     },

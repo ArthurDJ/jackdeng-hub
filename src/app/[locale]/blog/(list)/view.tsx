@@ -64,7 +64,7 @@ export async function BlogListView({ locale, page }: { locale: string; page: num
       {/* Page header */}
       <section className="border-b border-subtle ds-section-padding">
         <div className="ds-container">
-          <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 590, letterSpacing: '-0.8px', color: 'var(--text-primary)', marginBottom: 8 }}>
+          <h1 style={{ fontSize: 'clamp(1.75rem, 1.25rem + 2vw, 2.5rem)', fontWeight: 590, letterSpacing: '-0.05rem', color: 'var(--text-primary)', marginBottom: 8, overflowWrap: 'anywhere' }}>
             {t('title')}
           </h1>
           <p style={{ fontSize: 15, color: 'var(--text-tertiary)', fontWeight: 400 }}>
@@ -75,22 +75,22 @@ export async function BlogListView({ locale, page }: { locale: string; page: num
 
       {/* Content */}
       <div className="ds-container py-10 flex-1">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 40 }} className="blog-layout">
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 40 }} className="blog-layout">
           <style>{`
             @media (min-width: 1024px) {
-              .blog-layout { grid-template-columns: 1fr 260px !important; }
+              .blog-layout { grid-template-columns: minmax(0, 1fr) 260px !important; }
             }
           `}</style>
 
           {/* Posts grid + pagination */}
-          <section>
+          <section style={{ minWidth: 0 }}>
             {blogs.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '64px 0' }}>
                 <p style={{ fontSize: 15, color: 'var(--text-tertiary)' }}>{t('noPostsFound')}</p>
               </div>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 16 }}>
                   {blogs.map((blog, i) => (
                     <BlogCard
                       eager={i === firstCover}

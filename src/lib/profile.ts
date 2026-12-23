@@ -53,11 +53,11 @@ export const SKILLS = [
 ]
 
 // `location` is printed on the résumé only. `summary` is the one line the home
-// page shows per role; About and the printed home page show every bullet. The
-// résumé shows every bullet too, unless the role has `resumeBullets`: indexes
-// into `bullets` (same order in both languages) for the subset that keeps the
-// PDF to one page. A summary only compresses its bullets — no new claims, and
-// the same numbers in the same words — so change it whenever a bullet changes.
+// page shows per role; About and the printed home page show every bullet. A
+// summary only compresses its bullets — no new claims, and the same numbers in
+// the same words — so change it whenever a bullet changes. The résumé prints
+// its own shorter bullets (RESUME_BULLETS in scripts/lib/resume.ts, keyed by
+// `place`), so check those too.
 export const TIMELINE = [
   {
     year: { en: '01/2024 – present', zh: '01/2024 – 至今' },
@@ -65,12 +65,12 @@ export const TIMELINE = [
     place: 'Value Windows & Doors',
     location: 'Duarte, CA',
     summary: {
-      en: 'Sole engineer on three production .NET 10 systems used by 30+ staff and ~200 customers; built the NetSuite integration layer.',
-      zh: '独立开发三个 .NET 10 生产系统，30 余名员工和约 200 家客户在用，还搭建了 NetSuite 集成层。',
+      en: 'Sole engineer on three production .NET 10 systems, used by 30+ staff and open to ~200 customers; built the NetSuite integration layer.',
+      zh: '独立开发三个 .NET 10 生产系统，30 余名员工在用，并开放给约 200 家客户，还搭建了 NetSuite 集成层。',
     },
     bullets: {
       en: [
-        'Designed and built three production systems on .NET 10 / ASP.NET Core as the sole engineer, from architecture and data model to deployment and operations: an internal data hub (66 pages, 65 API modules) used by 30+ staff, and two B2B customer portals serving ~200 customers.',
+        'Designed and built three production systems on .NET 10 / ASP.NET Core as the sole engineer, from architecture and data model to deployment and operations: an internal data hub (66 pages, 65 API modules) used by 30+ staff, and two B2B customer portals open to ~200 customers.',
         'Built the integration layer between NetSuite (SuiteQL) and SQL Server: scheduled sync jobs with run locking, daily cross-system reconciliation and pre-submit duplicate-order checks.',
         'Rebuilt three legacy services as one system and cut over in 7 days; shipped 540+ production releases through a deploy pipeline that backs up, smoke-tests and rolls back automatically on failure.',
         'Implemented authentication and security for the customer portals: in-house auth and sessions, two-factor sign-in, per-customer data isolation and login rate limiting; migrated legacy password hashes verified against RFC 7914 test vectors.',
@@ -80,7 +80,7 @@ export const TIMELINE = [
         'Supported colleagues on the Databricks + dbt data platform and the CRM system; built 60+ dbt models for the purchasing and supply-chain domain.',
       ],
       zh: [
-        '作为唯一工程师，从架构、数据模型到部署运维，独立设计并开发三个基于 .NET 10 / ASP.NET Core 的生产系统：30 余名员工使用的内部数据中台（66 个页面、65 个 API 模块），以及服务约 200 家客户的两个 B2B 门户。',
+        '作为唯一工程师，从架构、数据模型到部署运维，独立设计并开发三个基于 .NET 10 / ASP.NET Core 的生产系统：30 余名员工使用的内部数据中台（66 个页面、65 个 API 模块），以及开放给约 200 家客户的两个 B2B 门户。',
         '搭建 NetSuite（SuiteQL）与 SQL Server 之间的集成层：带运行锁的定时同步任务、每日跨系统对账、提交前重复下单校验。',
         '将三个旧服务重构为一个系统，7 天完成切换；通过自动备份、冒烟测试、失败自动回滚的部署流水线，累计发布 540 余个生产版本。',
         '为客户门户实现认证与安全：自建认证与会话管理、双因素登录、按客户隔离数据、登录限流；迁移旧系统密码哈希并用 RFC 7914 测试向量校验。',
@@ -90,8 +90,6 @@ export const TIMELINE = [
         '协助同事建设 Databricks + dbt 数据平台和 CRM 系统；开发采购与供应链域的 60 余个 dbt 模型。',
       ],
     },
-    // The four that fit the one-page résumé: the systems, integration, delivery, security.
-    resumeBullets: [0, 1, 2, 3],
     tech: ['C#', '.NET', 'ASP.NET Core', 'NetSuite', 'Databricks', 'dbt', 'Python', 'React', 'Vue'],
   },
   {

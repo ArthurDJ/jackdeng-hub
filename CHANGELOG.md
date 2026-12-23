@@ -10,7 +10,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [1.60.0] — 2026-12-22
+## [1.61.0] — 2026-12-22
 
 ### Added — 新文章进发文脚本：数据中台从三个服务合成一个（#215）
 
@@ -22,6 +22,33 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - 数字和数据中台项目页核对过，中英两稿的章节和数字用脚本比对一致。题图是为这篇画的，1600×900。
 
 **本 PR 没有写库。** 写入（草稿）和发布等维护者确认。
+
+---
+
+## [1.60.0] — 2026-12-22
+
+### Changed — 简历改用自己的一套文字，内容重写（#214）
+
+网站上只改了「约 200 家客户」的说法，见下面最后一条。不需要迁移。
+
+- 经历部分的要点不再从 About 的条目里挑，改成 `scripts/lib/resume.ts` 里的 `RESUME_BULLETS`，按公司名对应 `TIMELINE`，三段经历都有。
+  公司、职位、地点、日期、学历和联系链接仍然读 `src/lib/profile.ts`。
+- `TIMELINE` 里有工作没写简历要点，或者要点的公司名对不上任何一段工作，生成时直接报错。
+- 技能改成五行，新增 AI 和 Algorithms；LeetCode 链接从联系方式挪到 Algorithms 那一行。简历的技能行不列 AWS 和 Azure，
+  网站的技能列表没动。
+- 工作项目的内容并进经历，项目部分只留两个开源 Claude skill 和 jackdeng.cc。
+- 用 `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本，还是一页。
+- Value Windows & Doors 那段经历（`TIMELINE`）的概括和第一条要点，中英文都从「约 200 家客户在用」改成「开放给约 200 家客户」：
+  这个数字是已开通的账号数。首页、About 和打印页跟着变。
+
+### Removed
+
+- `TIMELINE` 的 `resumeBullets` 序号字段和对应的函数，已经没有用处。
+- `src/scripts/seed-databricks-project.ts` 的项目描述更新，删掉一条不准确的内容（中英文），线上页面也没有这一条。这个 PR 不写库。
+
+### Tests
+
+- 简历测试改为核对每段经历印出的要点、缺要点和公司名对不上时报错、LeetCode 链接只出现一次；过时说法的清单也补了几条。
 
 ---
 

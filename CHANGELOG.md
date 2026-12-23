@@ -10,6 +10,20 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.58.2] — 2026-12-22
+
+### Changed — 经历和简历去掉工时估算，数据平台的说法全站统一（#211）
+
+只改文字，不需要迁移。
+
+- `TIMELINE` 里 Value Windows & Doors 的概括和 NetSuite 集成那条要点去掉工时估算，只写做了什么：概括改为「并与 NetSuite 集成」，
+  要点写到定时同步、每日对账、提交前重复下单校验为止，中英文一致。首页、About、打印页和简历都读这一处。
+- `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本，仍然一页，除这一条要点外文字不变。
+- 数据平台项目页的草稿改成和首页、About 一样的说法：协助平台建设，开发其中采购与供应链部分的模型。草稿不在仓库里，
+  由 `scripts/patch-projects.ts` 写入，这个 PR 只给脚本加了一行说明，本身不写库。
+
+---
+
 ## [1.58.1] — 2026-12-20
 
 顶栏跟着读者的字号放大（#209）。#208 把文章页的标题、元信息改成了 rem，顶栏当时没动：它是固定 52px 高的一排，

@@ -21,6 +21,7 @@ export const PROJECT_POSTS: Readonly<Record<string, readonly string[]>> = {
   'flight-trip-planning': ['when-the-cheapest-flight-is-wrong', 'flight-skill-v3'],
   'jackdeng-hub': ['one-app-one-deploy', 'the-redirect-i-explained-away', 'each-layer-assumes-the-last-failed'],
   'enterprise-manufacturing-analytics': ['from-sql-server-to-databricks'],
+  'data-hub': ['three-services-to-one'],
 }
 
 /** The post slugs paired with a project; empty when it has none. */

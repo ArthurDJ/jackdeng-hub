@@ -8,8 +8,8 @@ import { renderResumeHtml } from './lib/resume'
 /**
  * Prints the résumé to public/resume.pdf with headless Chrome, and copies it
  * to the /en and /zh paths that older links still use. Reads no database and
- * no environment: the content is src/lib/profile.ts plus the project lines in
- * scripts/lib/resume.ts.
+ * no environment: the content is src/lib/profile.ts plus the skills, experience
+ * bullets and projects in scripts/lib/resume.ts.
  *
  *   npm run resume
  *   CHROME=/path/to/chrome npm run resume   # Chrome somewhere else

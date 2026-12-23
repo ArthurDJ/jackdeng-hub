@@ -65,8 +65,8 @@ export const TIMELINE = [
     place: 'Value Windows & Doors',
     location: 'Duarte, CA',
     summary: {
-      en: 'Sole engineer on three production .NET 10 systems, integrated with NetSuite and used by 30+ staff and ~200 customers.',
-      zh: '独立开发三个 .NET 10 生产系统，供 30 余名员工和约 200 家客户使用，并与 NetSuite 集成。',
+      en: 'Sole engineer on three production .NET 10 systems used by 30+ staff and ~200 customers; built the NetSuite integration layer.',
+      zh: '独立开发三个 .NET 10 生产系统，30 余名员工和约 200 家客户在用，还搭建了 NetSuite 集成层。',
     },
     bullets: {
       en: [

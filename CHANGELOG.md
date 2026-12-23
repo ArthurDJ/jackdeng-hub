@@ -10,6 +10,23 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.59.0] — 2026-12-22
+
+### Added — 新文章进发文脚本：clarify-first 这个 skill 的实测（#212）
+
+`scripts/publish-drafts.ts` 的 POSTS 加一条，正文在 `$DRAFTS_DIR/15-clarify-first-{en,zh}.md`，不进仓库。
+
+- `clarify-first-skill-tests`《催款邮件不该发给谁，我的 skill 一次都没问》：让 Claude 先问清楚再动手的 skill，从 v2 改到 v3.1 的对照测试。
+  v2 在催款题上 0/3 次问到哪些客户不该发，v3 是 3/3，再测又漏；v3.1 把这一题写进提问模板，12 次都问了、11 次放在第一题。
+  样本小、部分结果由 AI 判读，文中写明。分类 `backend`，标签 `ai`（和另外几篇 skill 文章一致）。
+- 数字对照过测试记录；中英两稿的章节、表格、比例和链接用脚本逐节比对一致。
+- 题图是为这篇画的图纸风格插图，1600×900，和前三篇同一套画法。英文标题在 60 字符以内，理由同 #167。
+- skill 所在的仓库是私有的，文章不链接过去；没有对应的项目页，`projectPosts.ts` 不用加。
+
+**本 PR 没有写库。** 只读预演见 PR 描述；写入（草稿）和发布等维护者确认。
+
+---
+
 ## [1.58.2] — 2026-12-22
 
 ### Changed — 经历和简历去掉工时估算，数据平台的说法全站统一（#211）

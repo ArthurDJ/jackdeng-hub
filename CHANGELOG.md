@@ -37,6 +37,20 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.59.1] — 2026-12-22
+
+### Fixed — 文章目录跳转后，小标题不再被顶栏挡住（#213）
+
+- 点文章目录，或直接打开带 `#小标题` 的链接，标题会停在视口最顶端，正好被固定顶栏盖住。所有文章都这样，
+  是发布 `clarify-first-skill-tests` 后在线上实测时发现的。
+- `globals.css` 给 `.prose-ds` 里的标题加 `scroll-margin-top`，留白和首页分区（`.ds-section`）一样，
+  按 `--nav-h` 算，读者放大字号时跟着变。
+- Roadmap 里 #212 那篇文章的状态改成已发布。
+
+只改样式和文档，未写库，不需要迁移。
+
+---
+
 ## [1.59.0] — 2026-12-22
 
 ### Added — 新文章进发文脚本：clarify-first 这个 skill 的实测（#212）

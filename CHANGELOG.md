@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.60.0] — 2026-12-22
 
-### Changed — 简历改用自己的一套文字，内容重写（#PRNUM）
+### Changed — 简历改用自己的一套文字，内容重写（#214）
 
 网站上显示的文字没有变，不需要迁移。
 

@@ -1411,6 +1411,9 @@
      leaves min-content alone, so a table with code in its cells still keeps
      its columns and scrolls rather than splitting every identifier. */
   .prose-ds :is(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption) { overflow-wrap: break-word; }
+  /* Headings leave room for the navbar when jumped to, from the post's table
+     of contents or a #link. Same offset as .ds-section. */
+  .prose-ds :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: calc(var(--nav-h) + 1.25rem); }
   .prose-ds .ds-table-scroll table { margin: 0; }
   .prose-ds .ds-table-scroll:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: 4px; }
   .prose-ds th > p, .prose-ds td > p { margin: 0; }

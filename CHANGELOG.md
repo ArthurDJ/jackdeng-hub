@@ -10,6 +10,21 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.60.0] — 2026-12-22
+
+### Added — 新文章进发文脚本：数据中台从三个服务合成一个（#214）
+
+`scripts/publish-drafts.ts` 的 POSTS 加一条，正文在 `$DRAFTS_DIR/16-service-cutover-{en,zh}.md`，不进仓库。
+
+- `three-services-to-one`《三个旧服务并成一个，切换前把新旧接口逐个比了一遍》：为什么重做，切换前怎么比对新旧接口，
+  7 天怎么切的，还有一次重复下单校验的漏判。分类 `backend`，标签 `rest-api`、`data-engineering`，都是已有的。
+- `src/lib/projectPosts.ts` 把这篇和 `data-hub` 配对。文章发布后，项目页会列出它，文章页也会链回项目页；没发布时两边都不显示。
+- 数字和数据中台项目页核对过，中英两稿的章节和数字用脚本比对一致。题图是为这篇画的，1600×900。
+
+**本 PR 没有写库。** 写入（草稿）和发布等维护者确认。
+
+---
+
 ## [1.59.1] — 2026-12-22
 
 ### Fixed — 文章目录跳转后，小标题不再被顶栏挡住（#213）

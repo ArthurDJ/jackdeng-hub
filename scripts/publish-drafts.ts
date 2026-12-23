@@ -367,6 +367,22 @@ const POSTS = [
     category: 'backend',
     tags: ['ai'],
   },
+  {
+    md: '16-service-cutover-en.md',
+    mdZh: '16-service-cutover-zh.md',
+    titleZh: '三个旧服务并成一个，切换前把新旧接口逐个比了一遍',
+    excerptZh: '旧系统分成三个服务，我把它们重写成了一个。这篇写切换前怎么确认新系统给的结果是对的，那 7 天怎么切的，还有一次校验漏判。',
+    hero: 'hero-service-cutover.jpg',
+    heroAlt:
+      'A technical-drawing style diagram: three hatched boxes for the old system joined by six lines to one large box for the new one, each line passing a comparator marked equal except one in red marked not equal',
+    heroCredit: 'Illustration drawn for this post',
+    slug: 'three-services-to-one',
+    title: 'Comparing every endpoint before replacing three services',
+    excerpt:
+      'I rewrote three services as one. How I checked the answers matched before the 7-day move, and a duplicate check that missed the most common case.',
+    category: 'backend',
+    tags: ['rest-api', 'data-engineering'],
+  },
 ]
 
 // Blogs.excerpt is capped at 150 characters. Payload reports the overflow as a

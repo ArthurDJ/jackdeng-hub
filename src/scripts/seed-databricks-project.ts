@@ -65,7 +65,6 @@ const longEN = doc(
   h('h2', 'My Role'),
   ul(
     'Took part in the architecture design and deployment of the platform.',
-    'Built a three-tier, AI-powered self-service query application on top of the data layer, letting production teams explore the data they need on their own — without going through the data team.',
     'Implemented access separation so each role and department can only reach the data it is authorized to see.',
   ),
 )
@@ -92,7 +91,6 @@ const longZH = doc(
   h('h2', '我的角色'),
   ul(
     '参与平台的架构设计与部署。',
-    '在数据层之上构建了三层架构的 AI 自助查询应用，让生产部门无需经过数据团队即可自行查询所需数据。',
     '实现权限分离，确保不同角色与部门只能访问各自授权范围内的数据。',
   ),
 )

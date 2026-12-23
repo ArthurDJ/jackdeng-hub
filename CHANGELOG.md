@@ -10,6 +10,33 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.60.0] — 2026-12-22
+
+### Changed — 简历改用自己的一套文字，内容重写（#PRNUM）
+
+网站上显示的文字没有变，不需要迁移。
+
+- 经历部分的要点不再从 About 的条目里挑，改成 `scripts/lib/resume.ts` 里的 `RESUME_BULLETS`，按公司名对应 `TIMELINE`，三段经历都有。
+  公司、职位、地点、日期、学历和联系链接仍然读 `src/lib/profile.ts`。
+- `TIMELINE` 里有工作没写简历要点，或者要点的公司名对不上任何一段工作，生成时直接报错。
+- 技能改成五行，新增 AI 和 Algorithms；LeetCode 链接从联系方式挪到 Algorithms 那一行。AWS 和 Azure 先不放进简历，等维护者确认；
+  网站的技能列表没动。
+- 工作项目的内容并进经历，项目部分只留两个开源 Claude skill 和 jackdeng.cc。
+- 用 `npm run resume` 重新生成 `public/resume.pdf` 和 `/en`、`/zh` 两份副本，还是一页。
+
+### Removed
+
+- `TIMELINE` 的 `resumeBullets` 序号字段和对应的函数，已经没有用处。
+- `src/scripts/seed-databricks-project.ts` 里「AI 自助查询应用」那一条，中英文都删了：没有做过这个应用。数据库里的内容之前已经单独改好，
+  这个 PR 不写库。
+
+### Tests
+
+- 简历测试改为核对每段经历印出的要点、缺要点和公司名对不上时报错、LeetCode 链接只出现一次；不该再出现的说法加上「345」、
+  「query app」和工时估算。
+
+---
+
 ## [1.59.0] — 2026-12-22
 
 ### Added — 新文章进发文脚本：clarify-first 这个 skill 的实测（#212）

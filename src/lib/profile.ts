@@ -53,11 +53,11 @@ export const SKILLS = [
 ]
 
 // `location` is printed on the résumé only. `summary` is the one line the home
-// page shows per role; About and the printed home page show every bullet. The
-// résumé shows every bullet too, unless the role has `resumeBullets`: indexes
-// into `bullets` (same order in both languages) for the subset that keeps the
-// PDF to one page. A summary only compresses its bullets — no new claims, and
-// the same numbers in the same words — so change it whenever a bullet changes.
+// page shows per role; About and the printed home page show every bullet. A
+// summary only compresses its bullets — no new claims, and the same numbers in
+// the same words — so change it whenever a bullet changes. The résumé prints
+// its own shorter bullets (RESUME_BULLETS in scripts/lib/resume.ts, keyed by
+// `place`), so check those too.
 export const TIMELINE = [
   {
     year: { en: '01/2024 – present', zh: '01/2024 – 至今' },
@@ -90,8 +90,6 @@ export const TIMELINE = [
         '协助同事建设 Databricks + dbt 数据平台和 CRM 系统；开发采购与供应链域的 60 余个 dbt 模型。',
       ],
     },
-    // The four that fit the one-page résumé: the systems, integration, delivery, security.
-    resumeBullets: [0, 1, 2, 3],
     tech: ['C#', '.NET', 'ASP.NET Core', 'NetSuite', 'Databricks', 'dbt', 'Python', 'React', 'Vue'],
   },
   {

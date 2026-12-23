@@ -12,7 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.60.0] — 2026-12-22
 
-### Added — 新文章进发文脚本：数据中台从三个服务合成一个（#214）
+### Added — 新文章进发文脚本：数据中台从三个服务合成一个（#215）
 
 `scripts/publish-drafts.ts` 的 POSTS 加一条，正文在 `$DRAFTS_DIR/16-service-cutover-{en,zh}.md`，不进仓库。
 

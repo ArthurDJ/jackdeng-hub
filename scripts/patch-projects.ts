@@ -60,6 +60,7 @@ const PATCHES: Patch[] = [
     // sentence edits below were applied before; the draft already has them.
     // 2026-12: the NetSuite purchasing and supply-chain domain (60+ models)
     // and a link to the post on the SQL Server → Databricks move.
+    // 2026-12: draft wording matches the home page: supports the platform, built these models.
     fromDraft: true,
     replaceInLong: {
       en: [

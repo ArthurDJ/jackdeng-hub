@@ -351,6 +351,22 @@ const POSTS = [
     category: 'full-stack',
     tags: ['nextjs', 'typescript'],
   },
+  {
+    md: '15-clarify-first-en.md',
+    mdZh: '15-clarify-first-zh.md',
+    titleZh: '催款邮件不该发给谁，我的 skill 一次都没问',
+    excerptZh: '我写了个让 Claude 先问清楚再动手的 skill。测下来，v2 三次都漏了最该问的一句。这篇写它怎么改到 v3.1，以及哪些还没测准。',
+    hero: 'hero-clarify-first.jpg',
+    heroAlt:
+      'A technical-drawing style elevation: envelopes on a conveyor reach a gate marked Q1, where two red ones drop into a tray labelled payment plan and disputed bill while the rest go on to a post box',
+    heroCredit: 'Illustration drawn for this post',
+    slug: 'clarify-first-skill-tests',
+    title: "My skill never asked who shouldn't get the email",
+    excerpt:
+      "I wrote a skill that makes Claude ask before it starts. In testing, v2 missed the most important question all 3 times. Here's what v3.1 changed.",
+    category: 'backend',
+    tags: ['ai'],
+  },
 ]
 
 // Blogs.excerpt is capped at 150 characters. Payload reports the overflow as a
